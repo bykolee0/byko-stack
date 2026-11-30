@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴실 뒤 3분 · 전시실 조명 안내</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f6f5ef; color: #243b36; font: 17px/1.55 system-ui, sans-serif; word-break: keep-all }
+main { max-width: 840px; margin: 0 auto; padding: clamp(20px,5vw,60px) 16px 48px }
+header { border-top: 4px solid #28483d; padding-top: 14px }
+header small { color: #486358; font-weight: 650 }
+h1 { margin: .25em 0; font-size: clamp(1.8rem,5vw,3rem); line-height: 1.2 }
+p { margin: .65em 0 }
+section { margin-top: 26px; background: #fffefa; border: 1px solid #ced6cc; padding: clamp(12px,3vw,26px); border-radius: 12px }
+h2 { font-size: 1.18rem; margin: 0 0 .3em }
+fieldset { border: 0; margin: 16px 0; padding: 0 }
+legend { font-weight: 650; margin-bottom: .4em }
+label { display:inline-flex; align-items:center; padding: 7px 11px; border: 1px solid #b7c3b9; border-radius: 7px; margin: 2px 0; cursor: pointer }
+label:has(:checked) { background: #e0eee4; border-color: #416652 }
+input { accent-color: #28533b }
+button { background: #f4f6ef; border: 1px solid #9aa99b; color: inherit; border-radius: 5px; padding: 7px; font: inherit; cursor:pointer }
+button[aria-pressed=true] { color: white; background: #244c3c }
+:focus-visible { outline: 3px solid #0a6cb0; outline-offset: 2px }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; margin: 8px 0 18px }
+th, td { padding: 8px 2px; font-size: .9rem; border-bottom: 1px solid #dae1d8 }
+th:first-child { width: 18%; text-align: left }
+thead button { width: 95%; font-variant-numeric: tabular-nums }
+td.on { background: #fff2bf }
+td.off { background: repeating-linear-gradient(135deg,#e9ebe7 0 4px,#f5f5f1 4px 8px) }
+td.selected { border-inline: 2px solid #526e5e }
+td span { display: block }
+.bulb { display: inline-block; width: 13px; height: 15px; border: 2px solid #675f38; border-radius: 50% 50% 40% 40%; position: relative; vertical-align: middle; margin-bottom: 5px }
+.bulb:after { content: ''; position: absolute; bottom: -5px; left: 1px; right: 1px; height: 2px; background: currentColor }
+.on .bulb { background: #f5c240 }
+.off .bulb { border-color: #61716c; background: #fff }
+.output { background: #eef2eb; border-left: 4px solid #577862; padding: 10px 14px }
+.output strong { display: block }
+.guide { color: #4c625a; font-size: .9rem }
+@media(max-width:520px) {
+  main { padding-inline: 10px }
+  section { padding-inline: 9px }
+  th, td, thead button { font-size: .78rem }
+  thead button { padding: 8px 0 }
+  th:first-child { width: 16% }
+}
+</style>
+</head>
+<body>
+<main>
+<header><small>전시실 교대 안내</small>
+<h1>퇴실 뒤 3분, 조명은 언제 꺼질까요?</h1>
+<p>한 사람이 들어오면 두 방식 모두 불을 켭니다. 사람이 나가면 기존 방식은 즉시 끄고, 새 방식은 빈 방의 불을 3분간 켜 둡니다.</p>
+</header>
+<section aria-labelledby="walk">
+<h2 id="walk">한 사람의 출입을 따라가 보세요</h2>
+<p>예시에서 관람객은 13시 59분에 들어와 14시에 나갑니다. 두 방식에 같은 출입 기록을 적용했습니다.</p>
+<fieldset><legend>퇴실한 관람객이 언제 돌아오나요?</legend>
+<label><input type="radio" name="route" value="return" checked>2분 뒤 복귀</label>
+<label><input type="radio" name="route" value="away">3분 동안 미복귀</label></fieldset>
+<p class="guide">시각을 선택하면 그 순간의 조명과 소등 예약을 확인할 수 있습니다.</p>
+<table aria-label="관람객 위치와 두 조명 방식의 분 단위 비교">
+<thead><tr><th scope="col">시각</th>
+<th scope="col"><button aria-pressed="false">13:59</button></th><th scope="col"><button aria-pressed="true">14:00</button></th><th scope="col"><button aria-pressed="false">14:01</button></th><th scope="col"><button aria-pressed="false">14:02</button></th><th scope="col"><button aria-pressed="false">14:03</button></th></tr></thead>
+<tbody>
+<tr id="visitor"><th scope="row">관람객</th><td>입장</td><td>퇴실</td><td>방 밖</td><td>복귀</td><td>방 안</td></tr>
+<tr id="old"><th scope="row">기존 방식</th><td>켜짐</td><td>꺼짐</td><td>꺼짐</td><td>켜짐</td><td>켜짐</td></tr>
+<tr id="new"><th scope="row">새 방식</th><td>켜짐</td><td>켜짐</td><td>켜짐</td><td>켜짐</td><td>켜짐</td></tr>
+</tbody></table>
+<div class="output" aria-live="polite"><strong id="moment"></strong><span id="detail"></span></div>
+</section>
+<p>14시 2분에 돌아오면 새 방식은 소등 예약을 취소해 불이 계속 켜집니다. 방이 14시 3분까지 계속 비어 있으면 새 방식도 그때 불을 끕니다.</p>
+</main>
+<script>
+const times = Array.from(document.querySelectorAll('thead button'));
+const routes = document.querySelectorAll('input[name="route"]');
+let selected = 1;
+function draw() {
+  const returns = routes[0].checked;
+  const positions = ['입장','퇴실','방 밖',returns ? '복귀' : '방 밖',returns ? '방 안' : '방 밖'];
+  const previous = [true,false,false,returns,returns];
+  const current = [true,true,true,true,returns];
+  const notes = [
+    '관람객이 들어옵니다. 두 방식 모두 불을 켭니다.',
+    '관람객이 나갑니다. 기존 방식은 바로 끄고 새 방식은 14시 3분에 끄도록 예약합니다.',
+    '퇴실 후 1분입니다. 기존 방식은 꺼져 있고 새 방식은 2분 더 기다립니다.',
+    returns ? '관람객이 돌아옵니다. 기존 방식은 불을 다시 켜고 새 방식은 소등 예약을 취소해 계속 켜 둡니다.' : '퇴실 후 2분입니다. 기존 방식은 꺼져 있고 새 방식은 1분 더 기다립니다.',
+    returns ? '관람객은 방 안에 있습니다. 새 방식은 복귀할 때 예약을 취소했으므로 이 시각에도 꺼지지 않습니다.' : '빈 방에서 3분이 지났습니다. 새 방식도 지금 불을 끕니다.'
+  ];
+  for (const [id, values] of [['visitor',positions],['old',previous],['new',current]]) {
+    Array.from(document.querySelectorAll('#'+id+' td')).forEach((cell,i) => {
+      cell.replaceChildren();
+      cell.className = i === selected ? 'selected' : '';
+      if (id === 'visitor') { cell.textContent = values[i]; return; }
+      cell.classList.add(values[i] ? 'on' : 'off');
+      const lamp = document.createElement('i');
+      lamp.className = 'bulb';
+      lamp.setAttribute('aria-hidden','true');
+      const state = document.createElement('span');
+      state.textContent = values[i] ? '켜짐' : '꺼짐';
+      cell.append(lamp,state);
+    });
+  }
+  times.forEach((button,i) => button.setAttribute('aria-pressed',i === selected));
+  document.querySelector('#moment').textContent = times[selected].textContent+' · '+positions[selected];
+  document.querySelector('#detail').textContent = notes[selected];
+}
+routes.forEach(radio => radio.addEventListener('change',draw));
+times.forEach((button,i) => button.addEventListener('click',() => { selected = i; draw(); }));
+draw();
+</script>
+</body>
+</html>

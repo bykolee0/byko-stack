@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>무인 보관함 반납과 정산 | 운영 안내</title>
+<style>
+:root {
+  --page:#f8f6ef; --paper:#fffefa; --ink:#192a23; --muted:#4f5e55;
+  --line:#d7dbd0; --green:#22543e; --soft:#e5efe5; --orange:#9a3d24;
+  --peach:#f8e3d8; --amber:#efbb71; --grey:#e7e8e1;
+  --type:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+html {scroll-padding-top:6rem}
+body {margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--type);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,figure {margin:0}
+a {color:var(--green);text-underline-offset:.18em}
+button,input {font:inherit}
+button {cursor:pointer}
+:focus-visible {outline:3px solid #006f8a;outline-offset:4px}
+.skip {position:absolute;top:.3rem;left:.5rem;z-index:9;padding:.7rem;background:var(--paper);transform:translateY(-150%)}
+.skip:focus {transform:translateY(0)}
+.shell {width:min(1120px,calc(100% - 3rem));margin-inline:auto}
+.mast {border-bottom:1px solid var(--line);background:var(--page);position:sticky;top:0;z-index:4}
+.mast .shell {min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.mark {font-size:.9rem;font-weight:800;letter-spacing:.025em}
+nav {display:flex;gap:.35rem 1.45rem;flex-wrap:wrap}
+nav a {font-size:.9rem;font-weight:700;text-decoration:none;border-bottom:2px solid transparent;padding:.3rem 0}
+nav a:hover,nav a[aria-current="location"] {border-color:var(--green)}
+.hero {display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;gap:2rem;padding-block:2.9rem 2.65rem}
+.hero h1 {font-size:clamp(2.35rem,4.9vw,4.1rem);line-height:1.08;letter-spacing:-.07em;margin:.55rem 0 1.1rem}
+.hero p {font-size:1.05rem;max-width:31rem;color:var(--muted)}
+.eyebrow {font-size:.82rem;font-weight:800;letter-spacing:.06em;color:var(--green)}
+.ticket {background:var(--green);color:white;border-radius:1rem;padding:1.2rem 1.4rem;align-self:center;position:relative;overflow:hidden}
+.ticket::after {content:"";position:absolute;right:-35px;top:-68px;border:1px solid #729282;border-radius:50%;width:170px;height:170px;pointer-events:none}
+.ticket .eyebrow {color:#cfe5d7}
+.ticket-data {display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;margin-block:.8rem;border-top:1px solid #779986;padding-top:.75rem}
+.ticket-data div {display:grid;gap:.1rem}
+.ticket-data span {color:#e2ede5;font-size:.79rem}
+.ticket-data strong {font-size:clamp(1.05rem,3vw,1.45rem);line-height:1.2;font-variant-numeric:tabular-nums}
+.ticket-output {display:flex;align-items:baseline;gap:.55rem 1rem;flex-wrap:wrap;border-top:1px solid #779986;padding-top:.65rem}
+.ticket-output strong {font-size:1.7rem;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.ticket-output span {font-size:.86rem;color:#e2ede5}
+main {padding-bottom:3rem}
+section {padding-block:2.4rem;border-top:1px solid var(--line)}
+.section-head {display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.2rem}
+h2 {font-size:clamp(1.55rem,3vw,2.4rem);letter-spacing:-.055em;line-height:1.15}
+.section-head p {color:var(--muted);font-size:.92rem;margin-top:.4rem}
+.section-head > a {font-size:.85rem;font-weight:750;flex-shrink:0}
+.flow {border:1px solid var(--line);background:var(--paper);border-radius:1rem;overflow:hidden}
+.steps {list-style:none;padding:1rem 1.15rem .65rem;margin:0;display:grid;grid-template-columns:repeat(6,1fr);position:relative;isolation:isolate}
+.steps li {min-width:0;position:relative}
+.steps li:not(:last-child)::after {content:"";position:absolute;top:1.2rem;left:50%;width:100%;height:2px;background:var(--line);z-index:-1}
+.steps li:not(:last-child)[data-done]::after {background:var(--green)}
+.steps button {border:0;background:none;width:100%;display:grid;justify-items:center;color:var(--ink);gap:.08rem;padding:0 .25rem .5rem;border-radius:.45rem;line-height:1.2;min-height:76px}
+.steps button:hover {background:#eaf0e8a0}
+.steps .dot {position:relative;display:grid;place-content:center;border:2px solid var(--green);background:var(--paper);color:var(--green);font-weight:800;border-radius:50%;width:2.55rem;height:2.55rem;margin-bottom:.32rem}
+.steps [aria-current="step"] .dot {background:var(--green);color:#fff;box-shadow:0 0 0 4px var(--soft)}
+.steps [aria-current="step"] .event {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.event {font-size:.91rem;font-weight:800}
+.actor {font-size:.76rem;color:var(--muted)}
+.stage {background:#eef2ea;border-block:1px solid var(--line);display:grid;grid-template-columns:1.35fr .8fr;gap:1rem;padding:1.15rem;min-height:175px}
+.stage h3 {font-size:1.35rem;letter-spacing:-.045em;margin:.26rem 0 .28rem}
+.stage p {font-size:.93rem;color:var(--muted);max-width:35rem}
+.handoff {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;font-weight:750;font-size:.82rem}
+.handoff span:not(.arrow) {border:1px solid #a5b9aa;background:#f9fbf6;border-radius:.3rem;padding:.13rem .4rem}
+.arrow {font-size:1.05em;color:var(--green)}
+.snapshot {padding:.6rem .8rem;background:var(--paper);border:1px solid var(--line);border-radius:.55rem;align-self:center;margin:0;font-size:.83rem}
+.snapshot div {display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:.7rem;padding:.32rem 0}
+.snapshot div+div {border-top:1px solid var(--line)}
+.snapshot dt {color:var(--muted)}
+.snapshot dd {font-weight:800;margin:0}
+.step-nav {display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:.7rem 1.15rem}
+.step-nav button {background:var(--paper);border:1px solid #a5b4a7;color:var(--ink);border-radius:.38rem;padding:.36rem .68rem;font-size:.85rem;font-weight:750;min-height:40px}
+.step-nav button:hover:enabled {background:var(--soft)}
+.step-nav button:disabled {color:#727c72;border-color:var(--line);cursor:default}
+.step-nav span {font-size:.82rem;color:var(--muted)}
+.guardrails {display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+.guardrail {border-top:2px solid var(--green);padding:.55rem 0 0;font-size:.85rem;color:var(--muted)}
+.guardrail strong {display:block;font-size:.93rem;color:var(--ink);margin-bottom:.18rem}
+.guardrail .route {display:block;font-size:.8rem;color:var(--green);font-weight:800;margin:.35rem 0 .18rem}
+.settlement {display:grid;grid-template-columns:.9fr 1.1fr;gap:1rem;align-items:start}
+.panel {background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.panel h3 {font-size:1.12rem;letter-spacing:-.03em}
+.choices {display:grid;gap:.65rem;margin-top:.55rem}
+fieldset {min-width:0;padding:0;border:0;margin:0}
+legend {font-size:.84rem;color:var(--muted);font-weight:700;margin-bottom:.3rem}
+.options {display:flex;gap:.4rem;flex-wrap:wrap}
+.options label {display:flex;align-items:center;padding:.42rem .6rem;gap:.35rem;min-height:42px;background:var(--page);border:1px solid var(--line);border-radius:.35rem;font-size:.88rem;cursor:pointer}
+.options label:has(:checked) {border-color:var(--green);background:var(--soft);font-weight:800}
+.options input {margin:0;accent-color:var(--green);width:1rem;height:1rem}
+.clock {margin-top:1.15rem;padding-top:.35rem;position:relative}
+.clock figcaption {font-weight:800;font-size:.95rem}
+.axis {height:130px;position:relative;margin:.3rem .55rem 0}
+.axis::before {content:"";position:absolute;top:57px;left:0;right:0;border-top:2px solid #97a69a}
+.axis::after {content:"";position:absolute;top:53px;right:0;height:8px;width:8px;border-top:2px solid #97a69a;border-right:2px solid #97a69a;transform:rotate(45deg)}
+.axis span {position:absolute;display:grid;width:max-content;justify-items:center;font-size:.75rem;line-height:1.26;text-align:center}
+.axis span strong {font-size:.96rem;font-variant-numeric:tabular-nums}
+.axis span::after {content:"";position:absolute;width:.58rem;height:.58rem;border:2px solid var(--green);border-radius:50%;background:var(--paper)}
+.axis .close {left:16.667%;top:8px;transform:translateX(-50%)}
+.axis .close[data-late] {left:50%;color:var(--orange)}
+.axis .close::after {top:44px}
+.axis .close[data-late]::after {border-color:var(--orange);background:var(--peach)}
+.axis .cut {left:33.333%;top:81px;transform:translateX(-50%);color:var(--orange)}
+.axis .cut::after {width:0;height:35px;top:-40px;border:0;border-radius:0;border-left:2px dashed var(--orange)}
+.axis .receive {left:83.333%;top:8px;transform:translateX(-50%)}
+.axis .receive::after {top:44px;background:var(--green)}
+.axis-range {font-size:.76rem;color:var(--muted);border-block:1px solid var(--line);padding:.42rem 0;text-align:center}
+.bill-head {display:flex;justify-content:space-between;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.bill-head > span {font-size:.82rem;color:var(--muted)}
+.bill {margin:.85rem 0}
+.bill + .bill {margin-top:1.2rem}
+.bill-label {display:flex;justify-content:space-between;gap:.2rem .7rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.34rem}
+.bill-title {font-weight:800;font-size:.93rem}
+.bill-basis {font-size:.78rem;color:var(--muted)}
+.bill-amount {font-size:1.2rem;color:var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+.bill-bar {display:flex;height:25px;background:var(--grey);border-radius:.21rem;overflow:hidden;outline:1px solid #5a6e5c;outline-offset:-1px}
+.bill-bar span {display:block;width:var(--pct,0%);border:0}
+.refund {background:#317052}
+.base-deduction {background:var(--amber)}
+.late-deduction {background:repeating-linear-gradient(133deg,#b74f32 0 5px,#812d1b 5px 7px)}
+.bill-details {display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.78rem;color:var(--muted);margin-top:.38rem}
+.bill-details span::before {content:"";display:inline-block;width:.64rem;height:.64rem;border-radius:.12rem;background:var(--amber);margin-right:.28rem}
+.bill-details .late-text::before {background:repeating-linear-gradient(133deg,#b74f32 0 3px,#812d1b 3px 5px)}
+.bill-details .base-text::before {border:1px solid #8c5d25}
+.bill-details [hidden] {display:none}
+.bill-details .refund-text::before {background:#317052}
+.ruler {display:flex;position:relative;justify-content:space-between;border-top:1px solid #aab0a5;font-size:.72rem;color:var(--muted);margin-top:.75rem;padding-top:.25rem}
+.ruler span {position:relative}
+.ruler span::before {content:"";position:absolute;top:-.25rem;border-left:1px solid #aab0a5;height:.24rem;left:50%}
+.ruler span:first-child::before {left:0}
+.ruler span:last-child::before {left:auto;right:0}
+.calc-summary {margin-top:.85rem;background:var(--soft);border-left:3px solid var(--green);padding:.5rem .65rem;font-size:.88rem}
+.rules {margin-top:1rem;font-size:.88rem;color:var(--muted)}
+.rules p + p {margin-top:.33rem}
+.rules b {color:var(--ink)}
+.reference {display:grid;grid-template-columns:1.12fr 1fr;gap:1rem;align-items:start}
+table {width:100%;border-collapse:collapse;background:var(--paper);font-size:.84rem}
+caption {text-align:left;font-weight:800;font-size:1.03rem;margin-bottom:.45rem}
+th,td {text-align:left;padding:.58rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th {background:var(--soft)}
+tbody th {font-weight:650}
+tbody th code,tbody td:nth-child(2) {white-space:nowrap}
+td:nth-child(3),thead th:nth-child(3) {white-space:nowrap}
+code {font: .94em/1.55 ui-monospace,"SFMono-Regular",Consolas,monospace}
+.example {min-width:0;background:#20382d;color:#f2f7ee;border-radius:.65rem;padding:.9rem 1rem}
+.example figcaption {font-size:.9rem;margin-bottom:.5rem}
+.example strong {display:block;color:#fff}
+.example .sample-note {color:#d0e4d6;font-size:.78rem}
+pre {margin:0;padding-top:.62rem;border-top:1px solid #829487;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
+.json-value {white-space:nowrap}
+.parsing-note {font-size:.85rem;color:var(--muted);margin-top:.65rem}
+footer {padding:0 0 1.5rem;color:var(--muted);font-size:.81rem}
+.noscript {margin:.75rem 1rem}
+.noscript p + p {margin-top:.5rem}
+[hidden] {display:none!important}
+@media (max-width:820px) {
+  .hero {gap:1.2rem}
+  .settlement {grid-template-columns:1fr}
+}
+@media (max-width:630px) {
+  html {scroll-padding-top:5.1rem}
+  .shell {width:calc(100% - 2rem)}
+  .mast .shell {display:block;padding-block:.28rem;min-height:0}
+  .mark {display:block;font-size:.75rem}
+  nav {gap:.25rem 1.15rem}
+  nav a {font-size:.87rem}
+  .hero {grid-template-columns:1fr;padding-block:1.5rem}
+  .hero h1 {font-size:clamp(2rem,9vw,2.75rem);margin:.3rem 0 .58rem}
+  .hero p {font-size:.96rem}
+  .ticket {padding:.74rem .85rem}
+  .ticket-data {margin-block:.5rem}
+  .ticket-output {padding-top:.4rem}
+  .ticket-output strong {font-size:1.38rem}
+  section {padding-block:1.5rem}
+  .section-head {display:block}
+  .section-head > a {display:inline-block;margin-top:.35rem}
+  .steps {grid-template-columns:repeat(3,1fr);gap:.35rem 0;padding:.75rem .5rem .5rem}
+  .steps li:nth-child(3)::after {display:none}
+  .steps .dot {width:2.2rem;height:2.2rem}
+  .steps li:not(:last-child)::after {top:1rem}
+  .stage {grid-template-columns:1fr;padding:.85rem;gap:.75rem}
+  .stage h3 {font-size:1.17rem}
+  .step-nav {padding:.6rem .85rem}
+  .guardrails {grid-template-columns:1fr;gap:.68rem}
+  .reference {grid-template-columns:1fr}
+}
+@media (max-width:360px) {
+  .shell {width:calc(100% - 1.4rem)}
+  th,td {padding-inline:.25rem}
+}
+@media print {
+  .mast {position:static}
+  .hero {display:block}
+  .ticket,.panel,table,.example {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .step-nav {display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="mast">
+  <div class="shell">
+    <a class="mark" href="#intro">렌탈 운영 안내</a>
+    <nav aria-label="이 문서의 목차">
+      <a href="#flow">반납 따라가기</a>
+      <a href="#money">환급액 계산</a>
+      <a href="#receipt">이벤트 조회</a>
+    </nav>
+  </div>
+</header>
+<main class="shell" id="main">
+  <header class="hero" id="intro">
+    <div>
+      <div class="eyebrow">무인 보관함</div>
+      <h1>반납에서 환급까지</h1>
+      <p>연체는 <strong>보관함 문을 닫은 시각</strong>으로 판단합니다. 운영 보드는 반납 기록을 받은 뒤 ‘점검 중’을 보여주고, <strong>점검이 끝나면</strong> 환급액이 정해집니다.</p>
+    </div>
+    <div class="ticket" aria-label="수리로 확정된 한 건의 결과">
+      <div class="eyebrow">설명용 사례 · 보증금 20,000원</div>
+      <div class="ticket-data">
+        <div><span>문 닫힘</span><strong>17:59</strong></div>
+        <div><span>반납 마감</span><strong>18:00</strong></div>
+        <div><span>허브 수신</span><strong>18:03</strong></div>
+      </div>
+      <div class="ticket-output"><strong>14,000원 환급</strong><span>연체 없음 · 점검 결과 수리</span></div>
+    </div>
+  </header>
+
+  <section id="flow" aria-labelledby="flow-title">
+    <div class="section-head">
+      <div>
+        <h2 id="flow-title">반납 한 건을 따라가기</h2>
+        <p>단계를 선택하면 담당 주체와 그 시점에 알 수 있는 정보가 바뀝니다.</p>
+      </div>
+      <a href="#receipt">이 건의 기록 보기 ↓</a>
+    </div>
+    <div class="flow">
+      <ol class="steps" aria-label="반납 진행 단계">
+        <li><button type="button" data-stage="0" aria-current="step"><span class="dot">1</span><span class="event">코드 스캔</span><span class="actor">대여자</span></button></li>
+        <li><button type="button" data-stage="1"><span class="dot">2</span><span class="event">문 열기</span><span class="actor">허브</span></button></li>
+        <li><button type="button" data-stage="2"><span class="dot">3</span><span class="event">17:59 문 닫힘</span><span class="actor">보관함</span></button></li>
+        <li><button type="button" data-stage="3"><span class="dot">4</span><span class="event">18:03 수신</span><span class="actor">허브 · 운영 보드</span></button></li>
+        <li><button type="button" data-stage="4"><span class="dot">5</span><span class="event">수리 확정</span><span class="actor">점검자 · 허브</span></button></li>
+        <li><button type="button" data-stage="5"><span class="dot">6</span><span class="event">환급 처리</span><span class="actor">결제사</span></button></li>
+      </ol>
+      <article class="stage" aria-live="polite" aria-atomic="true">
+        <div>
+          <div class="handoff" id="handoff"><span>대여자</span><span class="arrow" aria-label="에서">→</span><span>보관함</span></div>
+          <h3 id="stage-title">대여자가 반납 코드를 스캔합니다</h3>
+          <p id="stage-info">스캔으로 반납 절차가 시작됩니다. 반납 시각은 대여자가 물건을 놓고 문을 닫을 때 기록됩니다.</p>
+        </div>
+        <dl class="snapshot">
+          <div><dt>보관함에 남은 닫힘 시각</dt><dd id="door-status">기록 전</dd></div>
+          <div><dt>허브가 아는 반납 상태</dt><dd id="hub-status">반납 기록 수신 전</dd></div>
+          <div><dt>환급</dt><dd id="refund-status">점검 전 · 금액 미정</dd></div>
+        </dl>
+      </article>
+      <div class="step-nav">
+        <button id="prev" type="button" disabled>← 이전 단계</button>
+        <span id="step-counter">1 / 6</span>
+        <button id="next" type="button">다음 단계 →</button>
+      </div>
+      <noscript>
+        <div class="noscript">
+          <p>코드가 유효하면 허브가 1회용 문 열기 요청을 보냅니다. 보관함은 17:59에 문이 닫힌 것을 기록해 허브에 보냅니다.</p>
+          <p>18:03에 허브가 받으면 운영 보드에 ‘점검 중’이 보입니다. 점검자가 수리로 확정하면 허브가 결과와 14,000원 환급 지시를 같은 트랜잭션에 저장합니다. 결제사는 나중에 그 지시를 처리합니다.</p>
+        </div>
+      </noscript>
+    </div>
+    <div class="guardrails" aria-label="응답이 끊기거나 같은 이벤트가 반복될 때">
+      <div class="guardrail">
+        <strong>문 열기 응답이 끊김</strong>
+        <span class="route">열기 요청 → 응답 끊김 → 상태 조회</span>
+        최초 요청을 식별하는 요청 키(<code>request_key</code>)로 상태를 조회합니다. 문 열기는 1회 요청입니다.
+      </div>
+      <div class="guardrail">
+        <strong>같은 반납 기록이 다시 도착</strong>
+        <span class="route">같은 요청 키로 여러 번 수신 → 환급 한 번</span>
+        허브가 같은 요청 키의 기록을 반복 수신해도 환급은 한 번만 이뤄집니다.
+      </div>
+      <div class="guardrail">
+        <strong>결제사에서 처리 오류 발생</strong>
+        <span class="route">저장된 환급 지시 → 처리 오류 → 같은 지시로 재시도</span>
+        이미 저장된 동일한 환급 지시를 재시도합니다.
+      </div>
+    </div>
+  </section>
+
+  <section id="money" aria-labelledby="money-title">
+    <div class="section-head">
+      <div>
+        <h2 id="money-title">연체 기준이 바뀌면 환급액도 달라집니다</h2>
+        <p>같은 18:00 마감, 18:03 수신을 두고 문을 닫은 시각과 점검 결과를 바꿔 보세요.</p>
+      </div>
+    </div>
+    <div class="settlement">
+      <div class="panel">
+        <h3>반납 조건</h3>
+        <form class="choices" id="choices" autocomplete="off">
+          <fieldset>
+            <legend>보관함 문 닫힘 시각</legend>
+            <div class="options">
+              <label><input type="radio" name="closed" value="early" checked>17:59 · 마감 전</label>
+              <label><input type="radio" name="closed" value="late">18:01 · 마감 후</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>점검 결과</legend>
+            <div class="options">
+              <label><input type="radio" name="inspection" value="normal">일반</label>
+              <label><input type="radio" name="inspection" value="repair" checked>수리</label>
+              <label><input type="radio" name="inspection" value="lost">분실</label>
+            </div>
+          </fieldset>
+        </form>
+        <figure class="clock" aria-labelledby="clock-title">
+          <figcaption id="clock-title">같은 시간축 위의 세 시각</figcaption>
+          <div class="axis">
+            <span class="close" id="marker-close"><strong id="clock-close">17:59</strong>문 닫힘</span>
+            <span class="cut"><strong>18:00</strong>마감</span>
+            <span class="receive"><strong>18:03</strong>허브 수신</span>
+          </div>
+          <p class="axis-range">17:58부터 18:04까지 · 시각 간격에 비례</p>
+        </figure>
+      </div>
+      <div class="panel" aria-labelledby="bill-title">
+        <div class="bill-head">
+          <h3 id="bill-title">한 건의 환급 비교</h3>
+          <span>두 막대 전체는 각각 20,000원</span>
+        </div>
+        <figure>
+          <div class="bill" id="current-bill">
+            <div class="bill-label">
+              <div><div class="bill-title">현재 · 문 닫힘으로 판단</div><div class="bill-basis">17:59 &lt; 18:00 · 연체 없음</div></div>
+              <output class="bill-amount">14,000원 환급</output>
+            </div>
+            <div class="bill-bar" aria-hidden="true">
+              <span class="refund" style="--pct:70%"></span><span class="base-deduction" style="--pct:30%"></span><span class="late-deduction"></span>
+            </div>
+            <div class="bill-details"><span class="refund-text">환급 14,000원</span><span class="base-text">수리 공제 6,000원</span><span class="late-text" hidden></span></div>
+          </div>
+          <div class="bill" id="previous-bill">
+            <div class="bill-label">
+              <div><div class="bill-title">이전 · 허브 수신으로 판단</div><div class="bill-basis">18:03 &gt; 18:00 · 연체</div></div>
+              <output class="bill-amount">12,000원 환급</output>
+            </div>
+            <div class="bill-bar" aria-hidden="true">
+              <span class="refund" style="--pct:60%"></span><span class="base-deduction" style="--pct:30%"></span><span class="late-deduction" style="--pct:10%"></span>
+            </div>
+            <div class="bill-details"><span class="refund-text">환급 12,000원</span><span class="base-text">수리 공제 6,000원</span><span class="late-text">연체 공제 2,000원</span></div>
+          </div>
+          <figcaption class="ruler"><span>0원</span><span>10,000원</span><span>20,000원</span></figcaption>
+        </figure>
+        <p class="calc-summary" id="calc-summary" aria-live="polite">문은 마감 1분 전에 닫혔습니다. 현재 기준은 연체 공제 2,000원이 빠져 같은 수리 결과에서 2,000원을 더 환급합니다.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <p><b>점검별 기본 공제</b> 일반 0원 · 수리 6,000원 · 분실 20,000원</p>
+      <p><b>환급액</b> 보증금 20,000원 − 총 공제액. 마감 뒤 닫히면 2,000원을 추가하되, 총 공제는 20,000원까지입니다.</p>
+    </div>
+    <noscript><p class="noscript">표시된 비교는 마감 전 문 닫힘·수리 사례입니다. 마감 후 문을 닫으면 일반 18,000원, 수리 12,000원, 분실 0원을 환급합니다.</p></noscript>
+  </section>
+
+  <section id="receipt" aria-labelledby="receipt-title">
+    <div class="section-head">
+      <div>
+        <h2 id="receipt-title">반납을 확인할 때 보는 기록</h2>
+        <p>보관함이 문 닫힘을 알리는 반납 기록을 <strong>영수 이벤트</strong>라고 부릅니다.</p>
+      </div>
+      <a href="#flow">반납 흐름으로 ↑</a>
+    </div>
+    <div class="reference">
+      <table>
+        <caption>영수 이벤트 필드</caption>
+        <thead><tr><th scope="col">필드</th><th scope="col">형식</th><th scope="col">필수</th><th scope="col">의미</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>receipt_id</code></th><td>문자열</td><td>필수</td><td>영수 이벤트 ID</td></tr>
+          <tr><th scope="row"><code>request_key</code></th><td>문자열</td><td>필수</td><td>같은 문 열기 요청을 찾는 키</td></tr>
+          <tr><th scope="row"><code>closed_at</code></th><td>ISO 8601</td><td>필수</td><td>보관함 문이 닫힌 시각</td></tr>
+          <tr><th scope="row"><code>received_at</code></th><td>ISO 8601</td><td>필수</td><td>허브가 영수 이벤트를 받은 시각</td></tr>
+          <tr><th scope="row"><code>locker_label</code></th><td>문자열</td><td>선택</td><td>보관함 표시 이름</td></tr>
+        </tbody>
+      </table>
+      <figure class="example">
+        <figcaption><strong>요청 키 <code>open-018</code>로 확인한 예시</strong><span class="sample-note">앞에서 따라간 17:59 반납 건 · ID와 날짜는 설명용</span></figcaption>
+        <pre><code>{
+  "receipt_id": "receipt-018",
+  "request_key": "open-018",
+  "closed_at": <span class="json-value">"2026-11-30T17:59:00+09:00",</span>
+  "received_at": <span class="json-value">"2026-11-30T18:03:00+09:00",</span>
+  "locker_label": "A-12"
+}</code></pre>
+      </figure>
+    </div>
+    <p class="parsing-note">현재 방식에서 연체 여부를 확인할 때는 <code>closed_at</code>을 마감 시각과 비교합니다. <code>received_at</code>은 운영 보드가 반납을 확인할 수 있게 된 때를 알려 줍니다.</p>
+  </section>
+</main>
+<footer class="shell">판정 기준과 이벤트 형식은 제공된 운영 노트를 따릅니다.</footer>
+<script>
+const stages = [
+  {
+    from:"대여자",to:"보관함",
+    title:"대여자가 반납 코드를 스캔합니다",
+    info:"스캔으로 반납 절차가 시작됩니다. 반납 시각은 대여자가 물건을 놓고 문을 닫을 때 기록됩니다.",
+    door:"기록 전",hub:"반납 기록 수신 전",refund:"점검 전 · 금액 미정"
+  },
+  {
+    from:"허브",to:"보관함",
+    title:"유효한 코드이면 허브가 문 열기를 요청합니다",
+    info:"반납을 중계하는 시스템인 허브가 1회용 열기 요청을 보냅니다. 응답이 끊기면 요청 키로 첫 요청의 상태를 조회합니다.",
+    door:"기록 전",hub:"1회용 열기 요청 전송",refund:"점검 전 · 금액 미정"
+  },
+  {
+    from:"보관함",to:"허브 (전송 중)",
+    title:"보관함이 17:59에 닫힌 문을 기록합니다",
+    info:"보관함은 닫힌 시각이 담긴 반납 기록인 영수 이벤트를 보냅니다. 이 사례에서는 허브가 4분 뒤에 받습니다.",
+    door:"17:59",hub:"반납 기록 수신 전",refund:"점검 전 · 금액 미정"
+  },
+  {
+    from:"허브",to:"운영 보드",
+    title:"18:03에 운영 보드에 ‘점검 중’이 표시됩니다",
+    info:"허브는 수신 즉시 반납을 확인하고 운영 보드에 상태를 보여 줍니다. 실제 문 닫힘은 마감 1분 전이므로 연체가 없습니다.",
+    door:"17:59",hub:"18:03 수신 · 점검 중",refund:"금액 미정 · 점검 결과 대기"
+  },
+  {
+    from:"점검자",to:"허브",
+    title:"점검자가 수리로 확정하고 허브가 환급액을 정합니다",
+    info:"점검자는 일반·수리·분실 중 하나로 확정합니다. 허브는 수리 결과와 14,000원 환급 지시를 한 번에 저장합니다(같은 트랜잭션). 결제사 처리는 이후에 이뤄집니다.",
+    door:"17:59",hub:"수리 결과·환급 지시 저장",refund:"14,000원 확정 · 결제사 처리 전"
+  },
+  {
+    from:"저장된 환급 지시",to:"결제사",
+    title:"결제사가 저장된 환급 지시를 처리합니다",
+    info:"결제사는 허브가 미리 확정한 14,000원 환급을 나중에 처리합니다. 오류가 나면 저장된 같은 지시를 재시도합니다.",
+    door:"17:59",hub:"수리 결과·환급 지시 저장",refund:"14,000원 · 결제사 처리 단계"
+  }
+];
+
+const stepButtons = [...document.querySelectorAll("[data-stage]")];
+const element = id => document.getElementById(id);
+const prev = element("prev");
+const next = element("next");
+let currentStep = 0;
+function showStep(index) {
+  const stage = stages[index];
+  currentStep = index;
+  stepButtons.forEach((button, i) => {
+    if (i === index) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+    button.parentElement.toggleAttribute("data-done", i < index);
+  });
+  const handoff = element("handoff");
+  handoff.firstElementChild.textContent = stage.from;
+  handoff.lastElementChild.textContent = stage.to;
+  element("stage-title").textContent = stage.title;
+  element("stage-info").textContent = stage.info;
+  element("door-status").textContent = stage.door;
+  element("hub-status").textContent = stage.hub;
+  element("refund-status").textContent = stage.refund;
+  element("step-counter").textContent = (index + 1) + " / " + stages.length;
+  prev.disabled = index === 0;
+  next.disabled = index === stages.length - 1;
+}
+stepButtons.forEach(button => button.addEventListener("click", () => showStep(Number(button.dataset.stage))));
+prev.addEventListener("click", () => {
+  showStep(currentStep - 1);
+  if (prev.disabled) stepButtons[currentStep].focus();
+});
+next.addEventListener("click", () => {
+  showStep(currentStep + 1);
+  if (next.disabled) stepButtons[currentStep].focus();
+});
+
+const deposit = 20000;
+const lateFee = 2000;
+const outcomes = {
+  normal:{name:"일반",deduction:0},
+  repair:{name:"수리",deduction:6000},
+  lost:{name:"분실",deduction:deposit}
+};
+const won = amount => amount.toLocaleString("ko-KR") + "원";
+function renderBill(bill, outcome, late, basis) {
+  const lateDeduction = late ? Math.min(lateFee, deposit - outcome.deduction) : 0;
+  const refund = deposit - outcome.deduction - lateDeduction;
+  const deductions = [refund, outcome.deduction, lateDeduction];
+  bill.querySelector(".bill-basis").textContent = basis;
+  bill.querySelector(".bill-amount").textContent = won(refund) + " 환급";
+  bill.querySelectorAll(".bill-bar span").forEach((segment, i) => {
+    segment.style.setProperty("--pct", 100 * deductions[i] / deposit + "%");
+  });
+  const details = bill.querySelector(".bill-details");
+  details.querySelector(".refund-text").textContent = "환급 " + won(refund);
+  details.querySelector(".base-text").textContent = outcome.name + " 공제 " + won(outcome.deduction);
+  const lateText = details.querySelector(".late-text");
+  lateText.hidden = !late;
+  lateText.textContent = "연체 공제 " + won(lateDeduction) + (lateDeduction === 0 ? " (상한 적용)" : "");
+  return refund;
+}
+const choices = element("choices");
+function showComparison() {
+  const values = new FormData(choices);
+  const late = values.get("closed") === "late";
+  const outcome = outcomes[values.get("inspection")];
+  const closedAt = late ? "18:01" : "17:59";
+  element("clock-close").textContent = closedAt;
+  element("marker-close").toggleAttribute("data-late",late);
+  const current = renderBill(element("current-bill"),outcome,late,closedAt + (late ? " > 18:00 · 연체" : " < 18:00 · 연체 없음"));
+  const previous = renderBill(element("previous-bill"),outcome,true,"18:03 > 18:00 · 연체");
+  const summary = element("calc-summary");
+  if (outcome.deduction === deposit) {
+    summary.textContent = "분실 공제가 보증금 20,000원 전액을 채웁니다. 연체 여부와 관계없이 두 방식의 총 공제는 20,000원, 환급은 0원입니다.";
+  } else if (late) {
+    summary.textContent = "문 닫힘과 허브 수신 모두 마감 뒤입니다. 두 방식 모두 연체 공제 2,000원을 적용해 " + won(current) + "을 환급합니다.";
+  } else {
+    summary.textContent = "문은 마감 1분 전에 닫혔습니다. 현재 기준에는 연체 공제가 없어 같은 " + outcome.name + " 결과에서 " + won(current - previous) + "을 더 환급합니다.";
+  }
+}
+choices.addEventListener("change",showComparison);
+showComparison();
+
+const navLinks = [...document.querySelectorAll("nav a")];
+const intro = element("intro");
+const sections = [intro,...navLinks.map(link => document.querySelector(link.getAttribute("href")))];
+const mast = document.querySelector(".mast");
+function highlightSection() {
+  const active = sections.findLast(section => section.getBoundingClientRect().top <= mast.offsetHeight + 32);
+  const bottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+  navLinks.forEach(link => {
+    if (link.hash === "#" + (bottom ? sections.at(-1).id : active?.id)) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll",highlightSection,{passive:true});
+window.addEventListener("resize",highlightSection);
+highlightSection();
+</script>
+</body>
+</html>
