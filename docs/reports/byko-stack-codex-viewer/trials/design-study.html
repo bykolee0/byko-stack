@@ -1,0 +1,238 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예외 경로가 보이는 위치</title><main><section id="lesson" aria-labelledby="lesson-title">
+<style>
+#lesson{--ink:#1d2a24;--muted:#5d6b64;--line:#cfd8d2;--paper:#fbfaf5;--bg:#f5f3ec;--green:#1f4d3a;--green-soft:#e6efe9;--amber:#a4520f;--amber-soft:#fbeedd;--dim:.32;
+  max-width:1080px;margin:0 auto;padding:24px 16px 32px;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.45;box-sizing:border-box}
+#lesson *,#lesson *::before,#lesson *::after{box-sizing:border-box}
+#lesson h2{font-size:clamp(22px,4.4vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+#lesson .ls-demo{display:inline-block;font-size:13px;color:var(--amber);background:var(--amber-soft);border:1px solid #e7c9a5;border-radius:6px;padding:3px 8px;margin:0 0 14px}
+#lesson code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+
+/* 시나리오 선택 */
+#lesson .ls-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;border:0}
+#lesson .ls-ctrl legend{font-size:13px;font-weight:700;margin-bottom:6px;padding:0}
+#lesson .ls-opt{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+#lesson .ls-opt[aria-checked="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
+#lesson .ls-opt[data-s="normal"][aria-checked="true"]{background:var(--green);border-color:var(--green)}
+#lesson .ls-opt:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+
+#lesson .ls-pair{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:860px){#lesson .ls-pair{grid-template-columns:1fr 1fr}}
+#lesson .ls-panel{container-type:inline-size;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+#lesson .ls-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:5px;margin-bottom:4px}
+#lesson .ls-tag.old{background:#ece9e0;color:var(--muted);border:1px dashed #b9b4a6}
+#lesson .ls-tag.new{background:var(--green-soft);color:var(--green)}
+#lesson .ls-panel h3{font-size:17px;margin:2px 0 4px}
+#lesson .ls-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+
+/* 화면 1 : 첫 제작 방식 재구성 */
+#lesson .o-steps{list-style:none;margin:0 0 14px;padding:10px 4px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;border:1px solid var(--line);border-radius:10px;background:#fff;position:relative}
+#lesson .o-steps li{text-align:center;font-size:12.5px;position:relative;padding-top:2px}
+#lesson .o-steps .n{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--green);font-weight:700;font-size:13px;background:#fff;color:var(--green);position:relative;z-index:1}
+#lesson .o-steps li:first-child .n{background:var(--green);color:#fff}
+#lesson .o-steps li:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--line)}
+#lesson .o-steps b{display:block;font-size:13px;word-break:keep-all}
+#lesson .o-steps span{color:var(--muted);font-size:11.5px;word-break:keep-all}
+#lesson .o-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#lesson .o-card{border-top:2px solid var(--green);padding:8px 2px 4px;font-size:12.5px;transition:background .2s,box-shadow .2s}
+#lesson .o-card h4{margin:0 0 4px;font-size:14px}
+#lesson .o-card .flow{font-weight:700;color:var(--green);font-size:12.5px;margin:0 0 4px;word-break:keep-all}
+#lesson .o-card p{margin:0;color:var(--muted)}
+#lesson .o-card .miss{display:none;margin-top:6px;font-size:12px;font-weight:700;color:var(--amber)}
+#lesson .o-card.on{background:var(--amber-soft);box-shadow:0 0 0 2px var(--amber);border-radius:6px;padding:8px 8px 8px}
+#lesson .o-card.on .miss{display:block}
+@container (max-width:520px){
+  #lesson .o-steps{grid-template-columns:repeat(3,1fr);row-gap:12px}
+  #lesson .o-steps li:nth-child(3)::after{display:none}
+  #lesson .o-cards{grid-template-columns:1fr}
+}
+
+/* 화면 2 : 갈래가 원점에 붙은 지도 */
+#lesson .m-map{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.15fr);row-gap:8px;align-items:stretch}
+#lesson .m-step{grid-column:1;border:2px solid var(--green);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;transition:opacity .25s,box-shadow .25s,border-color .25s;position:relative}
+#lesson .m-step b{display:block;font-size:14px;word-break:keep-all}
+#lesson .m-step .who{color:var(--muted);font-size:12px}
+#lesson .m-step .k{display:inline-block;margin-top:3px;font-size:11.5px;background:var(--green-soft);color:var(--green);border-radius:4px;padding:0 5px}
+#lesson .m-step .badge{display:none;margin-top:5px;font-size:12px;font-weight:700;color:var(--amber)}
+#lesson .m-step.hit{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+#lesson .m-step.hit .badge{display:block}
+#lesson .m-step.dim{opacity:var(--dim);border-style:dashed}
+#lesson .m-step:not(:last-of-type)::after{content:"";position:absolute;left:22px;bottom:-10px;width:2px;height:10px;background:var(--green)}
+#lesson .m-link{grid-column:2;align-self:center;height:2px;background:var(--line);position:relative;transition:background .25s}
+#lesson .m-link::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid var(--line);border-right:0}
+#lesson .m-br{grid-column:3;border:1.5px dashed #c9c2b2;border-radius:10px;padding:7px 9px;font-size:12.5px;background:#fbf9f3;color:var(--muted);transition:all .25s}
+#lesson .m-br h4{margin:0 0 5px;font-size:13.5px;color:var(--ink)}
+#lesson .m-br ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#lesson .m-br li{position:relative;padding-left:14px;word-break:keep-all}
+#lesson .m-br li::before{content:"↓";position:absolute;left:0;color:#b4ab98;font-weight:700}
+#lesson .m-br li:first-child::before{content:"•"}
+#lesson .m-br .stop{color:#9a2b1f;font-weight:700}
+#lesson .m-br .ret{font-weight:700}
+#lesson .m-br.on{border:2px solid var(--amber);background:var(--amber-soft);color:var(--ink)}
+#lesson .m-br.on li::before{color:var(--amber)}
+#lesson .m-link.on{background:var(--amber)}
+#lesson .m-link.on::after{border-left-color:var(--amber)}
+#lesson .m-dups{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0}
+#lesson .m-dups span{font-size:11.5px;border:1px solid #d7c8ad;border-radius:4px;padding:0 5px;background:#fff}
+#lesson .m-br.on .m-dups span{border-color:var(--amber)}
+#lesson .m-sp{grid-column:2/4}
+#lesson .m-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:12px}
+#lesson .m-legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+#lesson .ls-live{margin:12px 0 0;padding:9px 11px;border-left:3px solid var(--green);background:var(--green-soft);font-size:13.5px;border-radius:0 8px 8px 0}
+#lesson .ls-live.ex{border-left-color:var(--amber);background:var(--amber-soft)}
+@container (max-width:440px){
+  #lesson .m-map{grid-template-columns:14px minmax(0,1fr)}
+  #lesson .m-step{grid-column:1/3}
+  #lesson .m-link{grid-column:1;align-self:stretch;width:2px;height:auto;margin-left:6px;background:var(--line)}
+  #lesson .m-link::after{display:none}
+  #lesson .m-br{grid-column:2;margin-top:-2px}
+  #lesson .m-sp{display:none}
+}
+@media (prefers-reduced-motion:reduce){#lesson *{transition:none!important}}
+</style>
+
+<h2 id="lesson-title">예외 경로는 어디에서 갈라지는가</h2>
+<p class="ls-demo">별도 시연 · 초기/최종 실험 화면이 아니라, 관계를 드러내는 수정을 설명하기 위한 장면입니다</p>
+
+<fieldset class="ls-ctrl">
+  <legend id="ls-legend">상황 바꾸기 (←/→ 키로 이동)</legend>
+  <div role="radiogroup" aria-labelledby="ls-legend" style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" class="ls-opt" role="radio" data-s="normal" aria-checked="true" tabindex="0">정상 진행</button>
+    <button type="button" class="ls-opt" role="radio" data-s="lost" aria-checked="false" tabindex="-1">문 열기 응답 유실</button>
+    <button type="button" class="ls-opt" role="radio" data-s="dup" aria-checked="false" tabindex="-1">영수 중복</button>
+    <button type="button" class="ls-opt" role="radio" data-s="retry" aria-checked="false" tabindex="-1">결제 재시도</button>
+  </div>
+</fieldset>
+
+<div class="ls-pair">
+  <!-- 화면 1 -->
+  <article class="ls-panel" aria-labelledby="ls-p1">
+    <span class="ls-tag old">첫 제작 방식을 재구성</span>
+    <h3 id="ls-p1">화면 1 · 6단계 + 아래로 떨어진 예외 문구</h3>
+    <p class="ls-note">예외 문구가 단계와 선으로 이어지지 않아, 어디서 갈라지는지 독자가 직접 맞춰야 합니다.</p>
+    <ol class="o-steps" aria-label="정상 진행 6단계">
+      <li><span class="n">1</span><b>코드 스캔</b><span>대여자</span></li>
+      <li><span class="n">2</span><b>문 열기</b><span>허브</span></li>
+      <li><span class="n">3</span><b>17:59 문 닫힘</b><span>보관함</span></li>
+      <li><span class="n">4</span><b>18:03 수신</b><span>허브·운영 보드</span></li>
+      <li><span class="n">5</span><b>수리 확정</b><span>점검자·허브</span></li>
+      <li><span class="n">6</span><b>환급 처리</b><span>결제사</span></li>
+    </ol>
+    <div class="o-cards">
+      <div class="o-card" data-s="lost">
+        <h4>문 열기 응답이 끊김</h4>
+        <p class="flow">열기 요청 → 응답 끊김 → 상태 조회</p>
+        <p>최초 요청을 식별하는 요청 키(<code>request_key</code>)로 상태를 조회합니다. 문 열기는 1회 요청입니다.</p>
+        <span class="miss">↑ 몇 번 단계에서 갈라지는지 표시 없음</span>
+      </div>
+      <div class="o-card" data-s="dup">
+        <h4>같은 반납 기록이 다시 도착</h4>
+        <p class="flow">같은 요청 키로 여러 번 수신 → 환급 한 번</p>
+        <p>허브가 같은 요청 키의 기록을 반복 수신해도 환급은 한 번만 이뤄집니다.</p>
+        <span class="miss">↑ 어느 단계로 합류하는지 표시 없음</span>
+      </div>
+      <div class="o-card" data-s="retry">
+        <h4>결제사에서 처리 오류 발생</h4>
+        <p class="flow">저장된 환급 지시 → 처리 오류 → 같은 지시</p>
+        <p>이미 저장된 동일한 환급 지시를 재시도합니다.</p>
+        <span class="miss">↑ 어디로 되돌아가는지 표시 없음</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- 화면 2 -->
+  <article class="ls-panel" aria-labelledby="ls-p2">
+    <span class="ls-tag new">수정안 · 같은 정보</span>
+    <h3 id="ls-p2">화면 2 · 예외를 갈라지는 지점에 붙이기</h3>
+    <p class="ls-note">왼쪽 세로줄이 정상 진행, 오른쪽이 그 단계에서 갈라지는 예외입니다.</p>
+    <div class="m-map">
+      <div class="m-step" data-i="1"><b>① 코드 스캔</b><span class="who">대여자 · 스캔 시각 ≠ 반납 시각</span></div>
+      <div class="m-sp" aria-hidden="true"></div>
+
+      <div class="m-step" data-i="2"><b>② 문 열기 요청 (1회)</b><span class="who">허브</span><br><span class="k">request_key</span><span class="badge">◀ 여기서 갈라짐</span></div>
+      <div class="m-link" data-s="lost" aria-hidden="true"></div>
+      <div class="m-br" data-s="lost">
+        <h4>응답 유실</h4>
+        <ol>
+          <li>문이 열렸는지 <b>모름</b></li>
+          <li>같은 <code>request_key</code>로 상태 조회</li>
+          <li class="stop">✕ 추가 개방 요청 없음</li>
+        </ol>
+      </div>
+
+      <div class="m-step" data-i="3"><b>③ 문 닫힘</b><span class="who">보관함</span><br><span class="k">closed_at</span><span class="badge lost-note" style="color:var(--muted)">조회로 확인되기 전엔 열림으로 보지 않음</span></div>
+      <div class="m-sp" aria-hidden="true"></div>
+
+      <div class="m-step" data-i="4"><b>④ 영수 이벤트 수신</b><span class="who">허브 · 운영 보드 ‘점검 중’</span><br><span class="k">received_at</span><span class="badge">◀ 여기서 반복 수신</span></div>
+      <div class="m-link" data-s="dup" aria-hidden="true"></div>
+      <div class="m-br" data-s="dup">
+        <h4>영수 중복</h4>
+        <ol>
+          <li>같은 <code>request_key</code>로 다시 수신
+            <div class="m-dups"><span>수신 #1</span><span>#2</span><span>#3</span></div></li>
+          <li class="ret">⑤의 환급 지시 <b>1건</b>으로 합류</li>
+        </ol>
+      </div>
+
+      <div class="m-step" data-i="5"><b>⑤ 점검 확정 + 환급 지시 저장</b><span class="who">점검자·허브 · 같은 트랜잭션</span><br><span class="k">요청 키당 지시 1건</span><span class="badge b5"></span></div>
+      <div class="m-sp" aria-hidden="true"></div>
+
+      <div class="m-step" data-i="6"><b>⑥ 환급 처리</b><span class="who">결제사 · 저장 이후 처리</span><span class="badge">◀ 여기서 오류</span></div>
+      <div class="m-link" data-s="retry" aria-hidden="true"></div>
+      <div class="m-br" data-s="retry">
+        <h4>결제 재시도</h4>
+        <ol>
+          <li>결제사 처리 오류</li>
+          <li class="ret">↺ ⑤에 저장된 <b>같은 지시</b>로 재시도</li>
+          <li>새 지시를 만들지 않음</li>
+        </ol>
+      </div>
+    </div>
+    <div class="m-legend" aria-hidden="true">
+      <span><i style="background:var(--green)"></i>정상 진행</span>
+      <span><i style="background:var(--amber)"></i>선택한 예외 경로</span>
+      <span><i style="background:none;border-top:2px dashed #999"></i>아직 확인되지 않음</span>
+    </div>
+  </article>
+</div>
+
+<p class="ls-live" role="status" aria-live="polite"></p>
+
+<script>
+(function(){
+  var root=document.getElementById('lesson');if(!root)return;
+  var opts=[].slice.call(root.querySelectorAll('.ls-opt'));
+  var steps={};[].forEach.call(root.querySelectorAll('.m-step'),function(el){steps[el.dataset.i]=el});
+  var live=root.querySelector('.ls-live'), b5=root.querySelector('.b5'), lostNote=root.querySelector('.lost-note');
+  var S={
+    normal:{hit:[],dim:[],b5:'',msg:'정상 진행: ① 스캔 → ② 문 열기 1회 → ③ 문 닫힘 → ④ 수신 → ⑤ 점검·지시 저장 → ⑥ 결제사 처리.'},
+    lost:{hit:['2'],dim:['3','4','5','6'],b5:'',msg:'② 문 열기 응답 유실: 문이 열렸다고 보지 않고, 같은 request_key로 상태만 조회합니다. 문을 다시 열지 않습니다.'},
+    dup:{hit:['4','5'],dim:[],b5:'◀ 반복 수신이 합류하는 1건',msg:'④ 영수 중복: 같은 request_key의 반복 수신은 ⑤의 환급 지시 1건으로 합류합니다. 환급은 한 번.'},
+    retry:{hit:['6','5'],dim:[],b5:'◀ 재시도가 되돌아오는 같은 지시',msg:'⑥ 결제 재시도: 결제사 오류 때 ⑤에 저장된 같은 환급 지시를 다시 보냅니다.'}
+  };
+  function set(s,focus){
+    var c=S[s];
+    opts.forEach(function(o){var on=o.dataset.s===s;o.setAttribute('aria-checked',on);o.tabIndex=on?0:-1;if(on&&focus)o.focus()});
+    Object.keys(steps).forEach(function(k){
+      steps[k].classList.toggle('hit',c.hit.indexOf(k)>-1);
+      steps[k].classList.toggle('dim',c.dim.indexOf(k)>-1);
+    });
+    b5.textContent=c.b5;
+    lostNote.style.display=s==='lost'?'block':'none';
+    [].forEach.call(root.querySelectorAll('.m-br,.m-link,.o-card'),function(el){el.classList.toggle('on',el.dataset.s===s)});
+    live.textContent=c.msg;live.classList.toggle('ex',s!=='normal');
+  }
+  opts.forEach(function(o,i){
+    o.addEventListener('click',function(){set(o.dataset.s)});
+    o.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%opts.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i-1+opts.length)%opts.length;
+      else if(e.key==='Home')n=0;else if(e.key==='End')n=opts.length-1;
+      if(n!==null){e.preventDefault();set(opts[n].dataset.s,true)}
+    });
+  });
+  set('normal');
+})();
+</script>
+</section>
+</main></html>

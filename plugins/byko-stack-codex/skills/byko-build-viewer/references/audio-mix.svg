@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 393" role="img" aria-labelledby="title desc">
+  <title id="title">두 트랙을 합쳐 검사를 통과한 음원 하나를 내보낸다</title>
+  <desc id="desc">해설 트랙과 배경음 트랙이 같은 믹싱 단계에 들어간다. 믹싱을 마치면 음량을 확인한다. 불균형하면 믹싱으로 돌아가며, 균형이 맞으면 완성 파일 하나를 저장한다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8Z" fill="#315452"/>
+    </marker>
+  </defs>
+  <style>
+    text { font: 15px system-ui, sans-serif; fill: #193b3d }
+    .signal { fill: none; stroke: #315452; stroke-width: 2.5; marker-end: url(#arrow) }
+    .wave { fill: none; stroke-width: 3; stroke-linecap: round }
+  </style>
+  <rect width="376" height="393" rx="12" fill="#f8f6ef"/>
+  <text x="19" y="31" style="font-size:13px">설명용 예시 · 음원 편집</text>
+  <text x="19" y="63" style="font-size:19px;font-weight:bold">두 트랙은 어디서 합쳐질까?</text>
+  <text x="20" y="106">해설</text><text x="20" y="157">배경음</text>
+  <path class="wave" stroke="#237261" d="M77 101h8l3 -6 3 13 4 -20 4 21 4 -13 4 5h7"/>
+  <path class="wave" stroke="#8d5425" d="M77 152h4q6 -13 12 0t12 0h9"/>
+  <path class="signal" d="M123 101h13q14 0 22 12l13 13"/>
+  <path class="signal" d="M123 152h13q14 0 22 -12l13 -12"/>
+  <rect x="178" y="104" width="90" height="47" rx="10" fill="#daeee4" stroke="#315452"/>
+  <text x="223" y="133" text-anchor="middle">믹싱</text>
+  <path class="signal" d="M223 152v54"/>
+  <rect x="175" y="211" width="96" height="44" rx="10" fill="#fff" stroke="#315452"/>
+  <text x="223" y="239" text-anchor="middle">음량 확인</text>
+  <path class="signal" d="M173 234h-39q-16 0 -16 -15v-26q0 -11 12 -11h52q10 0 10 -12v-15"/>
+  <text x="19" y="219">불균형</text><text x="19" y="240">다시 조정</text>
+  <path class="signal" d="M223 256v55"/>
+  <text x="238" y="287">균형 맞음</text>
+  <path d="M181 318h68l15 14v35h-83z" fill="#dae5f3" stroke="#315452"/>
+  <path d="M249 318v14h15" fill="none" stroke="#315452"/>
+  <text x="222" y="350" text-anchor="middle">파일 1개</text>
+</svg>

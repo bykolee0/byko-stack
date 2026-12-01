@@ -146,7 +146,7 @@ Subagents have no Skill or Agent tool, so they cannot call the orchestration ski
 
 ### byko-stack-codex
 
-**0.6.1 — goal-driven playbooks for Codex.** `byko-work` handles issue, feature, incident, change, and resume requests through explicit diagnosis, change, or composed paths. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
+**0.6.2 — goal-driven playbooks for Codex.** `byko-work` handles issue, feature, incident, change, and resume requests through explicit diagnosis, change, or composed paths. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
 
 | Skill | Responsibility |
 | --- | --- |
@@ -156,7 +156,7 @@ Subagents have no Skill or Agent tool, so they cannot call the orchestration ski
 | `byko-propose` | Produce a bounded design proposal without recursive orchestration. |
 | `byko-analyze`, `byko-implement` | Investigate or implement an assigned scope. |
 | `byko-review-document`, `byko-review-code`, `byko-review-viewer` | Perform the assigned review. |
-| `byko-build-viewer` | Produce reader-focused visual explanations; HTML by default. |
+| `byko-build-viewer` | Show how paths branch, outcomes change, and quantities compare. HTML is the default. Preserve exact fields and examples for lookup. |
 
 Start explicitly with `$byko-work` when reliable selection matters. Natural-language discovery depends on the host and model; the plugin is not an interception hook. Follow the default path, then reduce work only when observed evidence supports doing so. Recheck the goal and valid agreements when accepting results, changing direction, and finishing. Investigation follows relevant dependencies beyond example lists or repository boundaries within the authorized scope.
 

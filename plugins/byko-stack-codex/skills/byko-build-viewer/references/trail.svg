@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 475" role="img" aria-labelledby="title desc">
+  <title id="title">다리가 닫히면 어느 길로 얼마나 더 걷게 될까?</title>
+  <desc id="desc">설명용 예시. 두 길은 입구에서 나뉘어 정자에서 다시 만난다. 다리를 건너는 길은 600m, 숲으로 돌아가는 길은 900m다. 다리가 닫혀 숲길을 택하면 300m 더 걷는다. 위는 연결 관계를 그린 약도이고 아래 막대만 거리에 비례한다.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #182d35; font-size: 15px }
+    .heading { font-size: 19px; font-weight: 700 }
+    .note { font-size: 13px }
+    .route { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <rect width="380" height="475" rx="12" fill="#faf8f1"/>
+  <text x="22" y="32" class="note">설명용 예시 · 산책로 우회 안내</text>
+  <text x="22" y="65" class="heading">다리가 닫혀도 정자까지 갈 수 있다</text>
+  <text x="22" y="92" class="note">연결만 나타낸 약도</text>
+  <!-- Separate both routes from the same entrance to the same destination. -->
+  <path class="route" d="M45 165 Q65 165 92 137 H283 Q309 137 337 165"
+        stroke="#895333" stroke-dasharray="8 8"/>
+  <path class="route" d="M45 165 Q87 218 142 210 T230 204 Q292 227 337 165"
+        stroke="#166354"/>
+  <g stroke="#895333" stroke-width="4" stroke-linecap="round">
+    <path d="M181 129 L197 145 M197 129 L181 145"/>
+  </g>
+  <text x="189" y="120" text-anchor="middle">다리 통제</text>
+  <text x="195" y="236" text-anchor="middle">숲길은 열려 있음</text>
+  <g fill="#fff" stroke="#182d35" stroke-width="3">
+    <circle cx="45" cy="165" r="7"/><circle cx="337" cy="165" r="7"/>
+  </g>
+  <text x="22" y="192">입구</text><text x="326" y="192">정자</text>
+  <path d="M22 260 H358" stroke="#c3ccc3"/>
+  <text x="22" y="294" class="heading">숲길로 가면 300 m 더 걷는다</text>
+  <!-- Same zero and scale for both complete routes (0.3 px per metre). -->
+  <text x="24" y="329">다리를 건널 때 · 600 m</text>
+  <rect x="24" y="340" width="180" height="16" fill="#895333"/>
+  <text x="24" y="389">숲으로 돌아갈 때 · 900 m</text>
+  <rect x="24" y="400" width="270" height="16" fill="#166354"/>
+  <path d="M204 363 V429 M294 421 V429 M204 426 H294"
+        fill="none" stroke="#182d35" stroke-dasharray="3 2"/>
+  <text x="249" y="451" text-anchor="middle">+300 m</text>
+</svg>

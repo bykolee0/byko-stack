@@ -146,7 +146,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack-codex
 
-**0.6.1 — 일반 요청에서 목표·조사·설계·구현·독립 검증을 연결하는 Codex 플러그인.** `byko-work`가 요청과 유효한 합의를 유지하고 진단·변경·미정형 작업의 기본 경로를 수행한다. 전문 스킬은 메인이나 서브에이전트에서 단독으로 사용할 수도 있다.
+**0.6.2 — 일반 요청에서 목표·조사·설계·구현·독립 검증을 연결하는 Codex 플러그인.** `byko-work`가 요청과 유효한 합의를 유지하고 진단·변경·미정형 작업의 기본 경로를 수행한다. 전문 스킬은 메인이나 서브에이전트에서 단독으로 사용할 수도 있다.
 
 | 스킬 | 역할 |
 | --- | --- |
@@ -156,7 +156,7 @@ codex plugin add byko-harness@byko-plugins
 | `byko-propose` | 주어진 기준에 맞는 방법 후보를 작성한다. 전체 조율이나 검토자 생성은 하지 않는다. |
 | `byko-analyze` · `byko-implement` | 범위가 정해진 조사·구현을 수행하고 실제 근거를 반환한다. |
 | `byko-review-document` · `byko-review-code` · `byko-review-viewer` | 맡은 문서·코드·화면을 검토한다. 직접 작업하거나 위임받은 검토자가 사용한다. |
-| `byko-build-viewer` | 독자에게 맞는 설명·시각화 자료를 만든다. 형식 미지정 시 HTML이다. |
+| `byko-build-viewer` | 분기·전후 차이·수치를 화면에서 읽을 수 있게 설명한다. 기본 형식은 HTML이며 정확한 필드와 예시는 표·코드로 제공한다. |
 
 일반 요청은 `byko-work`의 description을 통해 발견되도록 구성한다. 확실한 진입이 필요하면 `$byko-work`로 지정한다. 암묵 발견·선택은 실행 환경과 모델에 영향을 받으며 설치만으로 모든 요청을 가로채는 hook은 아니다. 이름을 지정한 전문 스킬 요청은 해당 범위를 유지한다.
 
