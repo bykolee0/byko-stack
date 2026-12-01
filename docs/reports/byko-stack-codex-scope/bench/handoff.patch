@@ -1,0 +1,10 @@
+diff --git a/display.py b/display.py
+--- a/display.py
++++ b/display.py
+@@ -2,4 +2,6 @@ def ticket(row):
+     minutes = row.get("wait")
+     if not minutes:
+         return "직원 문의"
++    if minutes == 0:
++        return "바로 입장"
+     return f"약 {minutes}분"
