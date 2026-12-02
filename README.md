@@ -146,7 +146,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack-codex
 
-**0.6.2 — 일반 요청에서 목표·조사·설계·구현·독립 검증을 연결하는 Codex 플러그인.** `byko-work`가 요청과 유효한 합의를 유지하고 진단·변경·미정형 작업의 기본 경로를 수행한다. 전문 스킬은 메인이나 서브에이전트에서 단독으로 사용할 수도 있다.
+**0.6.3 — 일반 요청에서 목표·조사·설계·구현·독립 검증을 연결하는 Codex 플러그인.** `byko-work`가 요청과 유효한 합의를 유지하고 진단·변경·미정형 작업의 기본 경로를 수행한다. 전문 스킬은 메인이나 서브에이전트에서 단독으로 사용할 수도 있다.
 
 | 스킬 | 역할 |
 | --- | --- |
@@ -168,7 +168,7 @@ codex plugin add byko-harness@byko-plugins
 
 **0.5에서 이전:** `codex-spec-dev` → `byko-work`, `codex-spec-designer` → `byko-design`, `codex-review` → `byko-review`. 패키지 이름은 유지하며 구명칭 스킬의 중복 wrapper는 제공하지 않는다. 기존 작업 문서는 자동 이관하지 않고 이어받는다. 과거 보고서는 당시 이름을 유지한다.
 
-[구현·검증 기록](docs/reports/byko-stack-codex-0.6.md)에서 확인한 행동과 남은 한계를 구분한다.
+[0.6 구현·검증 기록](docs/reports/byko-stack-codex-0.6.md)과 [설계 판단 비교](docs/reports/byko-stack-codex-design-decisions/README.md)에 실행 조건과 확인 범위를 담았다.
 
 ### byko-goal
 
