@@ -146,7 +146,7 @@ Subagents have no Skill or Agent tool, so they cannot call the orchestration ski
 
 ### byko-stack-codex
 
-**0.6.2 — goal-driven playbooks for Codex.** `byko-work` handles issue, feature, incident, change, and resume requests through explicit diagnosis, change, or composed paths. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
+**0.6.3 — goal-driven playbooks for Codex.** `byko-work` handles issue, feature, incident, change, and resume requests through explicit diagnosis, change, or composed paths. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
 
 | Skill | Responsibility |
 | --- | --- |
@@ -166,7 +166,7 @@ Five bounded roles cover analysis, proposals, implementation, review, and viewer
 
 **Migration from 0.5:** `codex-spec-dev` → `byko-work`, `codex-spec-designer` → `byko-design`, `codex-review` → `byko-review`. The plugin identity stays unchanged. Old-name wrappers are not retained. Existing task documents are reused, and historical reports keep their original names.
 
-See the [implementation and validation report](docs/reports/byko-stack-codex-0.6.md) for observed behavior and remaining limits.
+See the [0.6 implementation report](docs/reports/byko-stack-codex-0.6.md) and the [design decision comparison](docs/reports/byko-stack-codex-design-decisions/README.md) for the test conditions and observed behavior.
 
 ### byko-goal
 
