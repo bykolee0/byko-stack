@@ -232,16 +232,16 @@ $byko-goal-codex:codex-goal-run <slug>
 
 ### byko-harness
 
-**0.1.0 — 리포에 코딩 에이전트용 하네스를 만들고 유지하는 플러그인.** Claude Code와 Codex가 같은 플러그인을 쓴다. 스킬은 `agent-harness-builder` 하나다.
+**0.2.0 — 리포에 코딩 에이전트용 하네스를 만들고 유지하는 플러그인.** Claude Code와 Codex가 같은 플러그인을 쓴다. 스킬은 `agent-harness-builder` 하나다.
 
 목적은 에이전트가 그 리포에서 일할 때 사람이 같은 설명을 반복하지 않게 하는 것이다. 리포 고유의 목표·정책·도메인·구조·운영 지식을, 에이전트가 실제로 읽고 따르는 자리에 정리한다.
 
 ```
 <repo>/
-├── AGENTS.md          중심: 개요·목표, 영역 색인(언제 여는지), 코드 규칙, 문서 규격, 명령, 미결정, 지식 관리
+├── AGENTS.md          중심: 개요·목표, 영역 색인(언제 여는지), 찾는 법, 코드 규칙, 문서 규격, 명령, 미결정, 지식 관리
 ├── CLAUDE.md          @AGENTS.md
 └── docs/
-    ├── wiki/          최종 정의(SSOT). 정책이 중추. 프론트매터 필수, 첫 절은 "## 정의"
+    ├── wiki/          최종 정의(SSOT). 정책이 중추. 프론트매터 필수, 첫 절은 "## 정의", 정의 줄 끝에 근거
     │   ├── policies/  정책 + index.md (상태: confirmed·from-code)
     │   └── domain.md · architecture.md · infrastructure.md · deploy.md · testing.md
     ├── records/       결정·작업 기록(로그). 관리 의무 없음
@@ -263,6 +263,8 @@ $agent-harness-builder 이 리포에 하네스를 구성해줘          # Codex
 ```
 
 근거가 서로 어긋나는 정책은 쓰지 않고 AGENTS.md "미결정"에 올리고, 사람이 대화에 있으면 그때 묻는다. 설계 근거와 검증은 [보고서](docs/reports/byko-harness-0.1.md)에 있다.
+
+**0.2.0에서 바뀐 것.** 에이전트가 wiki를 검색으로 찾아 쓰게 했다. AGENTS.md에 "찾는 법" 절(색인 → 내용 검색 → 정책 scope → 정의와 근거)을 두고, 정의는 한 줄에 하나씩 다른 이름과 함께 쓰며, 줄 끝에 그 근거를 `(근거: 경로)`로 단다. 0.1로 만든 하네스는 "하네스 점검"을 부르면 유지 작업이 찾는 법 절과 새 검사를 더해 올린다. 근거 꼬리표가 없는 줄은 실패가 아니고, 다시 대조할 때 단다. 자세한 내용은 [0.2 보고서](docs/reports/byko-harness-0.2.md)에 있다.
 
 ## 신규 플러그인 추가
 
