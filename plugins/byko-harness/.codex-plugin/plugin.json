@@ -1,6 +1,6 @@
 {
   "name": "byko-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "리포에 코딩 에이전트용 하네스를 만들고 유지한다. AGENTS.md 중심 색인, 정책 중심 docs/wiki(최종 정의), 리포 테스트로 하는 문서 규격 검사.",
   "author": {
     "name": "bykolee",
