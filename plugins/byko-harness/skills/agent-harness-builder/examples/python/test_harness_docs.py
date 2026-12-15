@@ -14,6 +14,8 @@ from urllib.parse import unquote
 # ── 설정 ──────────────────────────────────────────────────────────────
 GUIDE = "AGENTS.md의 '문서 규격' 절"
 DEFINITION_HEADING = "## 정의"  # 영어 문서면 "## Definition"
+SEARCH_HEADING = "## 찾는 법"  # AGENTS.md의 찾는 법 절. 영어 문서면 "## How to find"
+EVIDENCE_LABEL = "근거"  # 정의 줄 끝 `(근거: 경로)`의 낱말. 영어 문서면 "Source"
 WIKI_DIR = "docs/wiki"
 POLICY_DIR = f"{WIKI_DIR}/policies"
 REFERENCES_DIR = "docs/references"
@@ -28,9 +30,11 @@ VERIFIED = re.compile(r"^\d{4}-\d{2}-\d{2}( [0-9a-f]{7,40})?$")
 # [글](대상), [글](<대상>), [글](대상 "제목")
 LINK = re.compile(r"\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
 LINE_SUFFIX = re.compile(r":\d+(-\d+)?$")  # sources의 `경로:줄`, `경로:시작-끝`
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-CODE_SPAN = re.compile(r"`[^`\n]*`")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")  # 목록 안에서 들여 쓴 코드 블록도 본다
+CODE_SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)")  # 같은 길이의 백틱끼리 짝짓는다: `a`, ``a `b` c``
 IMPORT = re.compile(r"^\s*@(\./|\.\./)?AGENTS\.md\s*$")  # @AGENTS.md, @./AGENTS.md, .claude/CLAUDE.md의 @../AGENTS.md
+# 근거 꼬리표 안의 마크다운 링크 하나: [글](대상), [글](<대상>), [글](대상 "제목")
+MD_LINK = re.compile(r"^\[[^\]]*\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)$")
 
 
 def find_root():
@@ -81,10 +85,10 @@ def notify(message):
         warnings.warn(message, stacklevel=2)
 
 
-def without_code(text):
-    """코드 블록과 인라인 코드를 뺀다. 그 안의 링크·가져오기는 예시일 뿐이다."""
-    lines, fence = [], None
-    for line in text.splitlines():
+def outside_fences(text):
+    """코드 블록 밖의 (파일 줄 번호, 줄)."""
+    fence = None
+    for number, line in enumerate(text.splitlines(), start=1):
         match = FENCE.match(line)
         if fence:
             if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
@@ -93,8 +97,12 @@ def without_code(text):
         if match:
             fence = match.group(1)
             continue
-        lines.append(CODE_SPAN.sub("", line))
-    return "\n".join(lines)
+        yield number, line
+
+
+def without_code(text):
+    """코드 블록과 인라인 코드를 뺀다. 그 안의 링크·가져오기는 예시일 뿐이다."""
+    return "\n".join(CODE_SPAN.sub("", line) for _, line in outside_fences(text))
 
 
 def split_frontmatter(text):
@@ -144,6 +152,67 @@ def repo_path(value):
     """sources·enforced_by 값에서 리포 경로만 남긴다: `경로::이름`, `경로#절`, `경로:줄`."""
     value = LINE_SUFFIX.sub("", value.split("::")[0].split("#")[0])
     return ROOT / value.strip().lstrip("/")
+
+
+def evidence_head():
+    """근거 꼬리표의 머리 `(근거:`. 낱말의 대소문자와 전각 쌍점은 가리지 않는다(IGNORECASE로 쓴다)."""
+    return r"\(\s*" + re.escape(EVIDENCE_LABEL) + r"\s*[:：]"
+
+
+def evidence_pattern():
+    """`(근거: 값)`. 값 안에는 한 겹 괄호(마크다운 링크 등)까지 들고, 꼬리표는 한 줄 안에서 닫힌다."""
+    return re.compile(evidence_head() + r"((?:[^()\n]|\([^()\n]*\))*)\)", re.IGNORECASE)
+
+
+def definition_lines(text):
+    """정의 절(`## 정의`부터 다음 `## ` 앞까지)의 (파일 줄 번호, 줄). 코드 블록 안의 줄은 뺀다."""
+    inside = False
+    for number, line in outside_fences(text):
+        if line.startswith("## "):
+            inside = line.strip() == DEFINITION_HEADING
+        elif inside:
+            yield number, line
+
+
+def split_values(raw):
+    """쉼표로 나눈다. 대괄호·괄호 안의 쉼표는 나누지 않는다. 값 안의 백틱은 지운다(경로에는 백틱이 없다)."""
+    values, depth, current = [], 0, ""
+    for char in raw:
+        if char in "[(":
+            depth += 1
+        elif char in "])" and depth:
+            depth -= 1
+        if char == "," and depth == 0:
+            values.append(current)
+            current = ""
+        else:
+            current += char
+    values.append(current)
+    return [value.replace("`", "").strip() for value in values]
+
+
+def evidence_values(text):
+    """정의 절의 근거 꼬리표마다 (파일 줄 번호, 값 목록). 인라인 코드 안에 든 꼬리표는 예시라 뺀다."""
+    pattern = evidence_pattern()
+    for number, line in definition_lines(text):
+        masked = CODE_SPAN.sub(lambda m: "\0" * len(m.group(0)), line)
+        for match in pattern.finditer(masked):
+            yield number, split_values(line[match.start(1):match.end(1)])
+
+
+def evidence_target(page, value):
+    """근거 값이 가리키는 파일. URL이면 None, 파일 경로가 비었으면 ""를 돌려준다.
+    마크다운 링크는 그 페이지 기준, 나머지는 리포 루트 기준이다."""
+    link = MD_LINK.match(value)
+    if link:
+        target = link.group(1)[1:-1] if link.group(1).startswith("<") else link.group(1)
+        if "://" in target:
+            return None
+        return link_target(page.parent, target) if unquote(target.split("#")[0]).strip() else ""
+    if "://" in value:
+        return None
+    path = LINE_SUFFIX.sub("", value.split("::")[0].split("#")[0]).strip().strip("/")
+    return repo_path(value) if path else ""
 
 
 def wiki_pages():
@@ -267,6 +336,21 @@ def test_sources_and_checks_exist():
     assert not problems, report(problems, "근거와 강제 검사가 없는 경로를 가리키면 정의를 확인할 수 없다")
 
 
+def test_definition_evidence():
+    problems = []
+    for page in wiki_pages():
+        for number, values in evidence_values(read(page)):
+            for value in values:
+                target = evidence_target(page, value) if value else ""
+                if target == "":
+                    problems.append(f"{rel(page)}:{number}: 근거 꼬리표에 비었거나 파일 경로가 없는 값이 있다('{value}')")
+                elif target is not None and not target.exists():
+                    problems.append(f"{rel(page)}:{number}: 근거 '{value}'가 가리키는 파일이 없다. "
+                                    "리포 루트 기준 경로(마크다운 링크면 이 페이지 기준)를 쓴다")
+    assert not problems, report(
+        problems, "줄의 근거가 파일을 가리키지 않거나 없는 파일을 가리키면 그 규칙을 그 자리에서 확인할 수 없다")
+
+
 def test_agents_md():
     agents = ROOT / "AGENTS.md"
     assert agents.exists(), report(["AGENTS.md가 없다"], "하네스의 중심 파일이다")
@@ -310,10 +394,33 @@ def test_paths_match_agents_md():
     agents = ROOT / "AGENTS.md"
     if not agents.exists():
         return  # test_agents_md가 알린다
-    assert WIKI_DIR.strip("/") in read(agents), report(
-        [f"AGENTS.md가 이 검사의 WIKI_DIR('{WIKI_DIR}')를 말하지 않는다"],
-        "검사 파일의 경로 상수가 리포의 문서 규격과 다르면 엉뚱한 곳을 보고 아무것도 없이 통과한다. "
-        "검사 파일의 경로 상수를 문서 규격 블록과 같게 맞춘다",
+    text = read(agents)
+    problems = []
+    if WIKI_DIR.strip("/") not in text:
+        problems.append(f"AGENTS.md가 이 검사의 WIKI_DIR('{WIKI_DIR}')를 말하지 않는다")
+    if wiki_pages() and not re.search(evidence_head(), text, re.IGNORECASE):
+        problems.append(f"AGENTS.md가 이 검사의 근거 꼬리표 '({EVIDENCE_LABEL}: 경로)'를 말하지 않는다. "
+                        "문서 규격에 정의 줄 근거 규칙이 없으면 더하고, 있으면 검사의 EVIDENCE_LABEL을 그 낱말로 맞춘다")
+    headings = {line.strip() for line in without_code(text).splitlines()}
+    if SEARCH_HEADING in headings and not (ROOT / WIKI_DIR).is_dir():
+        problems.append(f"AGENTS.md에 '{SEARCH_HEADING}' 절이 있는데 이 검사의 WIKI_DIR('{WIKI_DIR}') 폴더가 없다. "
+                        "wiki를 옮겼으면 검사의 경로 상수와 찾는 법·문서 규격의 경로를 함께 고친다")
+    assert not problems, report(
+        problems,
+        "검사 파일의 상수가 리포의 문서 규격과 다르면 엉뚱한 곳을 보거나 아무것도 보지 않고 통과한다. "
+        "검사 파일의 상수를 문서 규격 블록과 같게 맞춘다",
+    )
+
+
+def test_agents_md_explains_search():
+    agents = ROOT / "AGENTS.md"
+    if not agents.exists() or not wiki_pages():
+        return  # AGENTS.md가 없으면 test_agents_md가 알리고, wiki 페이지가 없으면 찾을 것이 없다
+    lines = {line.strip() for line in without_code(read(agents)).splitlines()}
+    assert SEARCH_HEADING in lines, report(
+        [f"AGENTS.md: 코드 밖에 '{SEARCH_HEADING}' 절이 없다. 색인으로 못 찾을 때 wiki와 기록을 내용 검색하고, "
+         "코드를 고치기 전에 정책의 scope를 보는 순서를 이 절에 적는다"],
+        "찾는 순서가 항상 로드되는 자리에 없으면 에이전트는 색인에서 못 찾은 것을 검색하지 않는다",
     )
 
 

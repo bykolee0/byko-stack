@@ -230,16 +230,16 @@ If a run stops at a cap, approval boundary, or repeated blocker, invoke the same
 
 ### byko-harness
 
-**0.1.0 — builds and maintains a harness for coding agents in a repository.** Claude Code and Codex use the same plugin. It has one skill, `agent-harness-builder`.
+**0.2.0 — builds and maintains a harness for coding agents in a repository.** Claude Code and Codex use the same plugin. It has one skill, `agent-harness-builder`.
 
 The goal is that people stop repeating the same explanations to agents working in a repository. The repository's own goals, policies, domain, structure, and operating knowledge go where agents actually read and follow them.
 
 ```
 <repo>/
-├── AGENTS.md          Center: overview and goals, area index (when to open), code rules, document format, commands, open decisions, upkeep rules
+├── AGENTS.md          Center: overview and goals, area index (when to open), how to find, code rules, document format, commands, open decisions, upkeep rules
 ├── CLAUDE.md          @AGENTS.md
 └── docs/
-    ├── wiki/          Final definitions (SSOT), with policies at the core. Frontmatter required; the first section is "## 정의" (Definition)
+    ├── wiki/          Final definitions (SSOT), with policies at the core. Frontmatter required; the first section is "## 정의" (Definition); definition lines end with their evidence
     │   ├── policies/  Policies + index.md (status: confirmed / from-code)
     │   └── domain.md · architecture.md · infrastructure.md · deploy.md · testing.md
     ├── records/       Decision and work records (a log), no upkeep duty
@@ -261,6 +261,8 @@ $agent-harness-builder set up a harness for this repository          # Codex
 ```
 
 A policy whose evidence conflicts is not written; it goes to the "open decisions" section of AGENTS.md and is asked about when a person is in the conversation. The design rationale and verification are in the [report](docs/reports/byko-harness-0.1.md).
+
+**Changes in 0.2.0.** Agents now find the wiki by searching. AGENTS.md gets a "how to find" section (index, then content search, then policy scope, then the definition and its evidence); each definition line states one rule, carries the term's other names, and ends with its evidence as `(근거: path)` (`(Source: path)` in English repositories). For a harness made by 0.1, asking for a harness check upgrades it: the upkeep run adds the section and the new checks. Lines without an evidence tag do not fail; they get one when they are re-checked. Details are in the [0.2 report](docs/reports/byko-harness-0.2.md) (Korean).
 
 ## Adding a new plugin
 

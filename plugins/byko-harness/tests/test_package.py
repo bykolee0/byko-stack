@@ -20,7 +20,8 @@ PY_EXAMPLE = SKILL / 'examples' / 'python' / 'test_harness_docs.py'
 NODE_EXAMPLE = SKILL / 'examples' / 'node' / 'harness-docs.test.mjs'
 CHECKS = {
     'wiki_frontmatter', 'definition_comes_first', 'indexes_match_files', 'sources_and_checks_exist',
-    'agents_md', 'agents_md_indexes_areas', 'paths_match_agents_md', 'claude_md_imports_agents',
+    'definition_evidence', 'agents_md', 'agents_md_indexes_areas', 'paths_match_agents_md',
+    'agents_md_explains_search', 'claude_md_imports_agents',
 }
 
 
@@ -78,9 +79,10 @@ sources: [src/billing.py, tests/test_refund.py]
 verified: 2026-11-11 a1b2c3d
 ---
 ## 정의
-- 결제 후 14일이 지나면 환불하지 않는다.
+- 결제 후 14일이 지나면 환불하지 않는다. (근거: src/billing.py::REFUND_DAYS)
 """
 
+# 도메인 페이지는 근거 꼬리표가 없는 0.1 형식의 정의 줄을 그대로 둔다. 그래도 통과해야 한다.
 DOMAIN = """---
 title: 도메인
 summary: 결제와 환불 개체의 정의
@@ -92,6 +94,17 @@ verified: 2026-11-11
 - 결제(Payment)는 환불(Refund)을 여러 개 가질 수 있다.
 """
 
+SEARCH_SECTION = """
+## 찾는 법
+- 색인에서 영역을 고르고, 폴더의 index.md에서 페이지를 고른다.
+- 색인에 없는 이름은 docs/wiki를 내용 검색한다.
+"""
+
+FORMAT_SECTION = """
+## 문서 규격
+- 정의 줄 끝에 열어서 대조한 근거를 `(근거: 경로)`로 단다.
+"""
+
 AGENTS = """# 예시 서비스
 결제와 환불을 처리한다.
 
@@ -99,7 +112,7 @@ AGENTS = """# 예시 서비스
 - [정책](docs/wiki/policies/index.md) — 기능 동작을 바꾸기 전에 연다
 - [도메인](docs/wiki/domain.md) — 용어가 헷갈릴 때 연다
 - [참고 자료](docs/references/index.md) — DB 작업 때 연다
-"""
+""" + SEARCH_SECTION + FORMAT_SECTION
 
 REFERENCES_INDEX = '# 참고 자료\n- [schema.sql](schema.sql) — 스키마 덤프 · `make dump-schema`\n'
 
@@ -126,7 +139,7 @@ def add_nested_references(root, linked=True):
 def move_wiki_to_notes(root):
     """wiki를 notes/로 옮긴 리포. 검사 상수를 기본값으로 두면 엉뚱한 곳을 본다."""
     shutil.move(str(root / 'docs/wiki'), str(root / 'notes'))
-    write(root, 'AGENTS.md', AGENTS.replace('docs/wiki/', 'notes/'))
+    write(root, 'AGENTS.md', AGENTS.replace('docs/wiki/', 'notes/').replace('docs/wiki', 'notes'))
 
 
 def replace(root, rel, old, new):
@@ -211,6 +224,58 @@ BROKEN = {
     'nested_agents_without_claude': (
         lambda r: write(r, 'pkg/AGENTS.md', '# pkg 규칙\n'),
         ['claude_md_imports_agents']),
+    # 0.1이 만든 하네스(찾는 법 절, 문서 규격의 근거 줄, 근거 꼬리표가 없음)를 새 검사로 돌리면
+    # 찾는 법 검사와 검사 상수 검사만 실패한다. 유지 작업이 절과 줄을 더해 올린다.
+    'harness_from_0_1': (
+        lambda r: (replace(r, 'AGENTS.md', SEARCH_SECTION + FORMAT_SECTION, '\n'),
+                   replace(r, 'docs/wiki/policies/refund.md', ' (근거: src/billing.py::REFUND_DAYS)', '')),
+        ['agents_md_explains_search', 'paths_match_agents_md']),
+    'search_guide_only_in_code_block': (
+        lambda r: replace(r, 'AGENTS.md', SEARCH_SECTION, '\n```\n## 찾는 법\n- 예시\n```\n'),
+        ['agents_md_explains_search']),
+    'evidence_label_not_in_agents': (
+        lambda r: replace(r, 'AGENTS.md', FORMAT_SECTION, '\n'),
+        ['paths_match_agents_md']),
+    'evidence_missing_file': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: src/gone.py::REFUND_DAYS)'),
+        ['definition_evidence']),
+    'evidence_empty': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: )'),
+        ['definition_evidence']),
+    'evidence_link_to_missing_record': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)',
+                          '(근거: [결정 기록](../../records/2026-11-11-decision-gone.md))'),
+        ['definition_evidence']),
+    'evidence_page_relative_path': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: ../../../src/billing.py)'),
+        ['definition_evidence']),
+    'evidence_second_value_missing': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: src/billing.py::REFUND_DAYS, src/gone.py)'),
+        ['definition_evidence']),
+    'evidence_second_tag_missing': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: src/billing.py::REFUND_DAYS) (근거: src/gone.py)'),
+        ['definition_evidence']),
+    'evidence_missing_on_domain_page': (
+        lambda r: replace(r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.', '여러 개 가질 수 있다. (근거: src/gone.py)'),
+        ['definition_evidence']),
+    'evidence_missing_after_blank_line': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)\n',
+                          '(근거: src/billing.py::REFUND_DAYS)\n\n- 부분 환불은 한 번만 한다. (근거: src/gone.py)\n'),
+        ['definition_evidence']),
+    'evidence_fullwidth_colon_missing': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거：src/gone.py)'),
+        ['definition_evidence']),
+    'evidence_without_path': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: #42)'),
+        ['definition_evidence']),
+    'evidence_name_only': (
+        lambda r: replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: ::REFUND_DAYS)'),
+        ['definition_evidence']),
+    # wiki를 옮기고 색인은 고쳤지만 찾는 법의 옛 경로와 검사 상수가 남은 리포. 검사가 빈 곳을 보고 통과하면 안 된다.
+    'wiki_moved_search_guide_stale': (
+        lambda r: (shutil.move(str(r / 'docs/wiki'), str(r / 'notes')), replace(r, 'AGENTS.md', 'docs/wiki/policies/index.md', 'notes/policies/index.md'),
+                   replace(r, 'AGENTS.md', 'docs/wiki/domain.md', 'notes/domain.md')),
+        ['paths_match_agents_md']),
 }
 
 # 규격이 허용하는 변형. 모두 통과해야 한다.
@@ -240,7 +305,67 @@ ACCEPTED = {
     'nested_agents_with_claude': lambda r: (write(r, 'pkg/AGENTS.md', '# pkg 규칙\n'), write(r, 'pkg/CLAUDE.md', '@AGENTS.md\n')),
     'claude_dot_slash_import': lambda r: write(r, 'CLAUDE.md', '# Claude 전용\n@./AGENTS.md\n'),
     'agents_in_skipped_folder': lambda r: write(r, 'node_modules/lib/AGENTS.md', '# 외부 패키지\n'),
+    'evidence_several_with_line_and_name': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)',
+        '(근거: src/billing.py:1, tests/test_refund.py::test_refund_window)'),
+    'evidence_not_listed_in_sources': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.', '여러 개 가질 수 있다. (근거: tests/test_refund.py)'),
+    'evidence_in_code_span': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: `src/billing.py`)'),
+    'evidence_url': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: https://example.com/refund#window)'),
+    'evidence_decision_record': lambda r: (
+        write(r, 'docs/records/2026-11-11-decision-refund-window.md', '# 환불 기간 결정\n"14일로 한다."\n'),
+        replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)',
+                '(근거: src/billing.py::REFUND_DAYS, docs/records/2026-11-11-decision-refund-window.md)')),
+    'evidence_markdown_link': lambda r: (
+        write(r, 'docs/records/2026-11-11-decision-refund-window.md', '# 환불 기간 결정\n"14일로 한다."\n'),
+        replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)',
+                '(근거: [결정 기록, 2026-11-11](../../records/2026-11-11-decision-refund-window.md))')),
+    'evidence_path_with_parentheses': lambda r: (
+        write(r, 'src/legacy (old).py', 'REFUND_DAYS = 14\n'),
+        replace(r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: src/legacy (old).py)')),
+    'evidence_wrapped_item': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '- 결제 후 14일이 지나면 환불하지 않는다. (근거: src/billing.py::REFUND_DAYS)',
+        '- 결제 후 14일이 지나면\n  환불하지 않는다. (근거: src/billing.py::REFUND_DAYS)'),
+    'evidence_in_table': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '- 결제 후 14일이 지나면 환불하지 않는다. (근거: src/billing.py::REFUND_DAYS)',
+        '| 규칙 | 근거 |\n|---|---|\n| 결제 후 14일이 지나면 환불하지 않는다 | (근거: src/billing.py::REFUND_DAYS) |'),
+    'evidence_example_in_code_span': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n- 근거 표기는 `(근거: 경로)`처럼 쓴다.\n'),
+    'evidence_example_in_double_backticks': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n- 예: ``(근거: `없는/경로.py`)``\n'),
+    'evidence_example_in_code_block': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n```\n- 규칙 (근거: 없는/경로.py)\n```\n'),
+    'evidence_example_in_list_code_block': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n- 예시:\n\n    ```\n    (근거: 없는/경로.py)\n    ```\n'),
+    'evidence_unclosed_tag_is_not_read': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n- 닫히지 않은 괄호 (근거: 아직\n쓰는 중)\n'),
+    'evidence_outside_definition_is_not_read': lambda r: replace(
+        r, 'docs/wiki/domain.md', '여러 개 가질 수 있다.\n', '여러 개 가질 수 있다.\n\n## 이유\n- 이전 판 설명 (근거: 없는/파일.md)\n'),
+    'evidence_code_span_with_name': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: `src/billing.py`::REFUND_DAYS)'),
+    'evidence_link_to_url': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: [결제사 문서](https://example.com/refund))'),
+    'evidence_trailing_slash': lambda r: replace(
+        r, 'docs/wiki/policies/refund.md', '(근거: src/billing.py::REFUND_DAYS)', '(근거: src/billing.py/, src/)'),
+    'agents_crlf': lambda r: write(r, 'AGENTS.md', AGENTS, newline='\r\n'),
 }
+
+ENGLISH = [
+    ('DEFINITION_HEADING = "## 정의"', 'DEFINITION_HEADING = "## Definition"'),
+    ('SEARCH_HEADING = "## 찾는 법"', 'SEARCH_HEADING = "## How to find"'),
+    ('EVIDENCE_LABEL = "근거"', 'EVIDENCE_LABEL = "Source"'),
+]
+
+
+def make_english(root):
+    """영어 문서 리포: 정의 제목, 찾는 법 제목, 근거 낱말이 영어다."""
+    for rel in ('docs/wiki/domain.md', 'docs/wiki/policies/refund.md'):
+        replace(root, rel, '## 정의', '## Definition')
+    replace(root, 'AGENTS.md', '## 찾는 법', '## How to find')
+    replace(root, 'AGENTS.md', '(근거: ', '(Source: ')
+    replace(root, 'docs/wiki/policies/refund.md', '(근거: ', '(Source: ')
 
 
 def load_example(root, example=PY_EXAMPLE):
@@ -361,6 +486,14 @@ class PythonExampleTest(unittest.TestCase):
         example = copy_with_constants(PY_EXAMPLE, root / 'pkg' / 'tests', [])
         self.assertEqual(failing_checks(None, example), ['wiki_frontmatter'])
 
+    def test_english_constants(self):
+        example = copy_with_constants(PY_EXAMPLE, self.tmp / 'checker', ENGLISH)
+        root = self.repo('english', make_english)
+        self.assertEqual(failing_checks(root, example), [])
+        replace(root, 'docs/wiki/policies/refund.md', '(Source: src/billing.py', '(source: src/gone.py')
+        replace(root, 'AGENTS.md', '## How to find', '## 찾는 법')
+        self.assertEqual(failing_checks(root, example), ['agents_md_explains_search', 'definition_evidence'])
+
 
 def node_failures(example, root=None, timeout=60):
     """node --test 결과에서 실패한 검사 이름. root가 None이면 HARNESS_ROOT 없이 돈다."""
@@ -441,6 +574,15 @@ class NodeExampleTest(unittest.TestCase):
         example = copy_with_constants(NODE_EXAMPLE, root / 'pkg' / 'tests', [])
         failed, result = node_failures(example)
         self.assertEqual(failed, ['wiki_frontmatter'], result.stdout[-2000:])
+
+    def test_english_constants(self):
+        example = copy_with_constants(NODE_EXAMPLE, self.tmp / 'checker', [
+            (f'const {old};', f'const {new};') for old, new in ENGLISH])
+        root = self.repo('english', make_english)
+        self.assertNode(root, [], example)
+        replace(root, 'docs/wiki/policies/refund.md', '(Source: src/billing.py', '(source: src/gone.py')
+        replace(root, 'AGENTS.md', '## How to find', '## 찾는 법')
+        self.assertNode(root, ['agents_md_explains_search', 'definition_evidence'], example)
 
     def test_long_agents_md_notifies_without_failing(self):
         for lines, expect_note in ((199, False), (200, True)):

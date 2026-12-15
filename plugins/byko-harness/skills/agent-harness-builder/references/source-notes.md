@@ -6,7 +6,8 @@
 
 - **2026-02:** OpenAI "Harness engineering"(2026-02-11)을 바탕으로 리포 하네스를 손으로 구성했다. AGENTS.md를 약 100줄 목차로 두고, docs/를 지식의 원본으로 삼고, 반복 실패는 검사로 만드는 방식이었다.
 - **2026-05:** 한 Python 프로젝트의 하네스 작업을 일반화해 `agent-harness-builder`를 만들었다. 당시 구성은 AGENTS.md 지도, docs/{references, design-docs(ADR 0001), specs, exec-plans, generated}, pytest 구조 검사였다. byko-stack 안에 두고 Claude·Codex가 함께 썼다.
-- **2026-11(이 판):** 9개월 사이 모델과 도구가 바뀐 것을 근거로 다시 썼고, 독립 플러그인 byko-harness로 옮겼다.
+- **2026-11(0.1):** 9개월 사이 모델과 도구가 바뀐 것을 근거로 다시 썼고, 독립 플러그인 byko-harness로 옮겼다.
+- **2026-12(0.2, 이 판):** Anthropic의 knowledge-wiki 예제를 참고해 세 가지를 더했다. AGENTS.md의 찾는 법 절, 검색에 걸리게 쓰는 정의 줄 규칙, 정의 줄 끝 근거다. 트리, 필수 프론트매터, 정책 상태, 기존 검사의 판정은 바꾸지 않았다.
 
 ## 바뀐 판단과 근거
 
@@ -21,6 +22,9 @@
 | 정책은 ADR의 결정 | 정책이 wiki의 중추이고 상태는 confirmed/from-code | 정책을 실행 조건으로 다룸(Palantir Ontology 문서). 예외 없이 지킬 규칙은 hook·deny 규칙으로(Claude Code best practices). 도움이 된 규칙은 모두 제약형(Zhang 외, arXiv 2604.11088) |
 | 문서 구조 검사 | wiki 규격 검사(프론트매터, 정의 위치, 색인 일치, 근거 경로, AGENTS.md 크기, CLAUDE.md 가져오기) | 낡은 지시 파일을 90.1% 따름, 우선순위 한 문장으로 코드 따르기 4.2%→91.4%(Xu·Wu, arXiv 2610.30571). 명세가 낡는 것이 주된 실패(Codified Context, arXiv 2602.20478) |
 | 단일 흐름 | 경우별 플레이북(새·기존 보완/정렬·유지·개발 외), 큰 리포는 병렬 분석과 독립 검토 | 하위 에이전트는 병렬 작업, 시끄러운 출력 분리, 독립 검토에 좋고 같은 일을 맡기는 것만으로는 답이 나아지지 않음(Claude Code best practices). 서브시스템을 읽기 전용 에이전트로 지도화한 팀들(Anthropic, 2026-05-14) |
+| 색인만 있고 찾는 방법은 없음(0.1) | AGENTS.md에 찾는 법 절(색인 → 내용 검색 → 정책 scope → 정의와 근거) | knowledge-wiki 예제는 검색 전용 도구 없이 파일 도구(read·glob·grep)만 쓰고, 읽는 순서를 매번 주입되는 마운트 안내와 질문 에이전트 지시로 준다(2026-11-06 커밋). 도구가 있어도 지시가 없으면 58%의 시행에서 한 번도 쓰지 않았고, 항상 보이는 체크리스트를 두면 31/31회 썼다(CodeCompass) |
+| 정의 줄 형식 없음(0.1) | 한 줄에 규칙 하나, 다른 이름은 그 용어의 줄에 | 예제: "readers find lines by searching and pay for every whole line they read", 같은 대상의 여러 표기를 `aliases`로 한 노드에 모은다. 우리 페이지는 영역 단위라 한 페이지에 용어가 여럿이어서, 표기를 프론트매터가 아니라 그 용어의 줄에 둔다(판단) |
+| 근거는 페이지 단위 `sources`(0.1) | 정의 줄 끝 근거(`sources`는 페이지 전체 근거로 그대로) | 예제: 모든 사실 줄 끝에 `[source \| as-of]`. 원칙 1("정의마다 근거")과 유지 판정("정의마다 근거가 어디서 왔는가")이 이미 줄 단위 근거를 요구했는데 형식이 받쳐 주지 못했다(판단). 0.1 하네스와 호환하기 위해 근거 없는 줄은 실패로 보지 않고, 검사는 붙은 근거의 파일이 있는지만 본다 |
 
 ## 유지한 것
 
@@ -31,6 +35,17 @@
 - 실행되는 검사가 없으면 완성이라 하지 않는다.
 - 질문은 한 번에 3개 이내
 - 큰 변경 기록의 형식: 목표·범위 / 검증 기준 / 미결정 / 결과
+
+## 예제에서 가져오지 않은 것(0.2)
+
+| 예제 | 이유 |
+|---|---|
+| Managed Agents 메모리 스토어, 여러 에이전트가 같은 wiki에 함께 쓰는 빌드 | 리포 하네스는 git 파일이 원본이고, 파일은 메인 에이전트 하나가 쓴다. 동시 쓰기 문제가 처음부터 없다 |
+| 별도 `_schema.md`·`SKILL.md` | 규격과 찾는 법을 항상 로드되는 AGENTS.md에 둔다. 따로 두면 열어야 들어온다 |
+| `[[wikilink]]` | GitHub에서 링크로 보이지 않고 하네스 링크 검사와 맞지 않는다. 마크다운 링크도 파일 이름으로 검색된다 |
+| 본문 CONFLICT 표시, `valid_from`·`valid_to` | 충돌은 정의에 쓰지 않고 AGENTS.md "미결정"에 모으고, 이력은 git과 records가 맡는다 |
+| relations·metrics·open_questions·escalations 폴더 | 인수합병 문서 질의용 구조다 |
+| 숫자(맨 위 60줄, 지도 40줄, 요약 30줄, 8,000자, 100KB) | 100KB는 메모리 스토어 파일 상한이고, 나머지는 그 예제의 읽기 비용 설계값이다. `## 정의`가 이미 맨 위 요약 역할을 한다 |
 
 ## 뺀 것
 
@@ -53,6 +68,8 @@
 - 대부분 2026년 arXiv 예비 논문이고, 상당수가 단독 저자다.
 - AGENTS.md가 가리키는 문서를 에이전트가 따라 여는 비율을 잰 연구는 찾지 못했다.
 - 정책 판단과 데이터 흐름 이해를 직접 잰 연구도 찾지 못했다.
+- knowledge-wiki 예제의 측정은 인수합병 문서 질의 한 가지다. 작은 모델(Haiku 5.5)은 wiki로 91.9점, 원문 검색으로 88.9점이었고, 원문을 검색한 큰 모델(Sonnet 5.5)은 92.8점이었다. 큰 모델은 wiki로 92.6점이라 오르지 않았다. 코드 리포에서, 그리고 찾는 법 절 자체의 효과를 잰 결과는 없다.
+- CodeCompass는 단독 저자, 리포 1개·과제 30개의 결과다.
 
 ## 원자료
 
@@ -70,3 +87,5 @@
 - Lulla 외 — https://arxiv.org/abs/2601.20404
 - Anthropic, Claude Code in large codebases — https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start
 - matklad, ARCHITECTURE.md — https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html
+- Anthropic, knowledge-wiki 예제 — https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki
+- CodeCompass — https://arxiv.org/abs/2602.20048

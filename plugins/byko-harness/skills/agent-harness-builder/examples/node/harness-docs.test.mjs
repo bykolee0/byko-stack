@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 // ── 설정 ──────────────────────────────────────────────────────────────
 const GUIDE = "AGENTS.md의 '문서 규격' 절";
 const DEFINITION_HEADING = "## 정의"; // 영어 문서면 "## Definition"
+const SEARCH_HEADING = "## 찾는 법"; // AGENTS.md의 찾는 법 절. 영어 문서면 "## How to find"
+const EVIDENCE_LABEL = "근거"; // 정의 줄 끝 `(근거: 경로)`의 낱말. 영어 문서면 "Source"
 const WIKI_DIR = "docs/wiki";
 const POLICY_DIR = `${WIKI_DIR}/policies`;
 const REFERENCES_DIR = "docs/references";
@@ -25,9 +27,11 @@ const VERIFIED = /^\d{4}-\d{2}-\d{2}( [0-9a-f]{7,40})?$/;
 // [글](대상), [글](<대상>), [글](대상 "제목")
 const LINK = /\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const LINE_SUFFIX = /:\d+(-\d+)?$/; // sources의 `경로:줄`, `경로:시작-끝`
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const CODE_SPAN = /`[^`\n]*`/g;
+const FENCE = /^\s*(`{3,}|~{3,})/; // 목록 안에서 들여 쓴 코드 블록도 본다
+const CODE_SPAN = /(`+)(?!`).*?(?<!`)\1(?!`)/g; // 같은 길이의 백틱끼리 짝짓는다: `a`, ``a `b` c``
 const IMPORT = /^\s*@(\.\/|\.\.\/)?AGENTS\.md\s*$/; // @AGENTS.md, @./AGENTS.md, .claude/CLAUDE.md의 @../AGENTS.md
+// 근거 꼬리표 안의 마크다운 링크 하나: [글](대상), [글](<대상>), [글](대상 "제목")
+const MD_LINK = /^\[[^\]]*\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)$/;
 
 const isFile = (p) => fs.existsSync(p) && fs.statSync(p).isFile();
 const isDir = (p) => fs.existsSync(p) && fs.statSync(p).isDirectory();
@@ -68,24 +72,27 @@ function walk(dir) {
   return out;
 }
 
-// 코드 블록과 인라인 코드를 뺀다. 그 안의 링크·가져오기는 예시일 뿐이다.
-function withoutCode(text) {
-  const lines = [];
+// 코드 블록 밖의 [파일 줄 번호, 줄].
+function outsideFences(text) {
+  const out = [];
   let fence = null;
-  for (const line of text.split(/\r?\n/)) {
+  text.split(/\r?\n/).forEach((line, index) => {
     const match = line.match(FENCE);
     if (fence) {
       if (match && match[1][0] === fence[0] && match[1].length >= fence.length) fence = null;
-      continue;
+      return;
     }
     if (match) {
       fence = match[1];
-      continue;
+      return;
     }
-    lines.push(line.replace(CODE_SPAN, ""));
-  }
-  return lines.join("\n");
+    out.push([index + 1, line]);
+  });
+  return out;
 }
+
+// 코드 블록과 인라인 코드를 뺀다. 그 안의 링크·가져오기는 예시일 뿐이다.
+const withoutCode = (text) => outsideFences(text).map(([, line]) => line.replace(CODE_SPAN, "")).join("\n");
 
 // [프론트매터 객체 또는 null, 본문]을 돌려준다. 형식: `키: 값`, 목록은 `[a, b]`.
 function splitFrontmatter(text) {
@@ -132,7 +139,70 @@ function linkTarget(baseDir, target) {
 }
 
 // sources·enforced_by 값에서 리포 경로만 남긴다: `경로::이름`, `경로#절`, `경로:줄`
-const repoPath = (value) => path.join(ROOT, value.split("::")[0].split("#")[0].replace(LINE_SUFFIX, "").trim().replace(/^\/+/, ""));
+// 끝의 '/'는 Python의 pathlib처럼 무시한다.
+const repoPath = (value) =>
+  path.join(ROOT, value.split("::")[0].split("#")[0].replace(LINE_SUFFIX, "").trim().replace(/^\/+/, "").replace(/\/+$/, ""));
+
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// 근거 꼬리표의 머리 `(근거:`. 낱말의 대소문자와 전각 쌍점은 가리지 않는다("i"로 쓴다).
+const evidenceHead = () => `\\(\\s*${escapeRegex(EVIDENCE_LABEL)}\\s*[:：]`;
+
+// `(근거: 값)`. 값 안에는 한 겹 괄호(마크다운 링크 등)까지 들고, 꼬리표는 한 줄 안에서 닫힌다.
+const evidencePattern = () => new RegExp(`${evidenceHead()}((?:[^()\\n]|\\([^()\\n]*\\))*)\\)`, "dgi");
+
+// 정의 절(`## 정의`부터 다음 `## ` 앞까지)의 [파일 줄 번호, 줄]. 코드 블록 안의 줄은 뺀다.
+function definitionLines(text) {
+  const lines = [];
+  let inside = false;
+  for (const [number, line] of outsideFences(text)) {
+    if (line.startsWith("## ")) inside = line.trim() === DEFINITION_HEADING;
+    else if (inside) lines.push([number, line]);
+  }
+  return lines;
+}
+
+// 쉼표로 나눈다. 대괄호·괄호 안의 쉼표는 나누지 않는다. 값 안의 백틱은 지운다(경로에는 백틱이 없다).
+function splitValues(raw) {
+  const values = [];
+  let depth = 0;
+  let current = "";
+  for (const char of raw) {
+    if ("[(".includes(char)) depth += 1;
+    else if ("])".includes(char) && depth) depth -= 1;
+    if (char === "," && depth === 0) {
+      values.push(current);
+      current = "";
+    } else current += char;
+  }
+  values.push(current);
+  return values.map((v) => v.replace(/`/g, "").trim());
+}
+
+// 정의 절의 근거 꼬리표마다 [파일 줄 번호, 값 목록]. 인라인 코드 안에 든 꼬리표는 예시라 뺀다.
+function evidenceValues(text) {
+  const pattern = evidencePattern();
+  const found = [];
+  for (const [number, line] of definitionLines(text)) {
+    const masked = line.replace(CODE_SPAN, (m) => "\0".repeat(m.length));
+    for (const m of masked.matchAll(pattern)) found.push([number, splitValues(line.slice(m.indices[1][0], m.indices[1][1]))]);
+  }
+  return found;
+}
+
+// 근거 값이 가리키는 파일. URL이면 null, 파일 경로가 비었으면 ""를 돌려준다.
+// 마크다운 링크는 그 페이지 기준, 나머지는 리포 루트 기준이다.
+function evidenceTarget(page, value) {
+  const link = value.match(MD_LINK);
+  if (link) {
+    const target = link[1].startsWith("<") ? link[1].slice(1, -1) : link[1];
+    if (target.includes("://")) return null;
+    return decode(target.split("#")[0]).trim() ? linkTarget(path.dirname(page), target) : "";
+  }
+  if (value.includes("://")) return null;
+  const bare = value.split("::")[0].split("#")[0].replace(LINE_SUFFIX, "").trim().replace(/^\/+|\/+$/g, "");
+  return bare ? repoPath(value) : "";
+}
 
 function wikiPages() {
   const wiki = at(WIKI_DIR);
@@ -251,6 +321,22 @@ test("sources_and_checks_exist — 근거와 강제 검사 경로", () => {
   assert.deepEqual(problems, [], report(problems, "근거와 강제 검사가 없는 경로를 가리키면 정의를 확인할 수 없다"));
 });
 
+test("definition_evidence — 정의 줄의 근거", () => {
+  const problems = [];
+  for (const page of wikiPages()) {
+    for (const [number, values] of evidenceValues(read(page))) {
+      for (const value of values) {
+        const target = value ? evidenceTarget(page, value) : "";
+        if (target === "") problems.push(`${rel(page)}:${number}: 근거 꼬리표에 비었거나 파일 경로가 없는 값이 있다('${value}')`);
+        else if (target !== null && !fs.existsSync(target)) {
+          problems.push(`${rel(page)}:${number}: 근거 '${value}'가 가리키는 파일이 없다. 리포 루트 기준 경로(마크다운 링크면 이 페이지 기준)를 쓴다`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(problems, [], report(problems, "줄의 근거가 파일을 가리키지 않거나 없는 파일을 가리키면 그 규칙을 그 자리에서 확인할 수 없다"));
+});
+
 test("agents_md — AGENTS.md", () => {
   const agents = path.join(ROOT, "AGENTS.md");
   assert.ok(isFile(agents), report(["AGENTS.md가 없다"], "하네스의 중심 파일이다"));
@@ -281,14 +367,43 @@ test("agents_md_indexes_areas — AGENTS.md가 영역을 색인", () => {
   assert.deepEqual(problems, [], report(problems, "항상 로드되는 색인에 없는 영역은 에이전트가 찾지 않는다"));
 });
 
-test("paths_match_agents_md — 경로 상수가 문서 규격과 같음", () => {
+test("paths_match_agents_md — 검사 상수가 문서 규격과 같음", () => {
   const agents = path.join(ROOT, "AGENTS.md");
   if (!isFile(agents)) return; // agents_md가 알린다
-  assert.ok(
-    read(agents).includes(WIKI_DIR.replace(/^\/+|\/+$/g, "")),
+  const text = read(agents);
+  const problems = [];
+  if (!text.includes(WIKI_DIR.replace(/^\/+|\/+$/g, ""))) problems.push(`AGENTS.md가 이 검사의 WIKI_DIR('${WIKI_DIR}')를 말하지 않는다`);
+  if (wikiPages().length && !new RegExp(evidenceHead(), "i").test(text)) {
+    problems.push(
+      `AGENTS.md가 이 검사의 근거 꼬리표 '(${EVIDENCE_LABEL}: 경로)'를 말하지 않는다. 문서 규격에 정의 줄 근거 규칙이 없으면 더하고, 있으면 검사의 EVIDENCE_LABEL을 그 낱말로 맞춘다`,
+    );
+  }
+  const headings = new Set(withoutCode(text).split("\n").map((line) => line.trim()));
+  if (headings.has(SEARCH_HEADING) && !isDir(at(WIKI_DIR))) {
+    problems.push(
+      `AGENTS.md에 '${SEARCH_HEADING}' 절이 있는데 이 검사의 WIKI_DIR('${WIKI_DIR}') 폴더가 없다. wiki를 옮겼으면 검사의 경로 상수와 찾는 법·문서 규격의 경로를 함께 고친다`,
+    );
+  }
+  assert.deepEqual(
+    problems,
+    [],
     report(
-      [`AGENTS.md가 이 검사의 WIKI_DIR('${WIKI_DIR}')를 말하지 않는다`],
-      "검사 파일의 경로 상수가 리포의 문서 규격과 다르면 엉뚱한 곳을 보고 아무것도 없이 통과한다. 검사 파일의 경로 상수를 문서 규격 블록과 같게 맞춘다",
+      problems,
+      "검사 파일의 상수가 리포의 문서 규격과 다르면 엉뚱한 곳을 보거나 아무것도 보지 않고 통과한다. 검사 파일의 상수를 문서 규격 블록과 같게 맞춘다",
+    ),
+  );
+});
+
+test("agents_md_explains_search — AGENTS.md의 찾는 법", () => {
+  const agents = path.join(ROOT, "AGENTS.md");
+  // AGENTS.md가 없으면 agents_md가 알리고, wiki 페이지가 없으면 찾을 것이 없다
+  if (!isFile(agents) || wikiPages().length === 0) return;
+  const lines = new Set(withoutCode(read(agents)).split("\n").map((line) => line.trim()));
+  assert.ok(
+    lines.has(SEARCH_HEADING),
+    report(
+      [`AGENTS.md: 코드 밖에 '${SEARCH_HEADING}' 절이 없다. 색인으로 못 찾을 때 wiki와 기록을 내용 검색하고, 코드를 고치기 전에 정책의 scope를 보는 순서를 이 절에 적는다`],
+      "찾는 순서가 항상 로드되는 자리에 없으면 에이전트는 색인에서 못 찾은 것을 검색하지 않는다",
     ),
   );
 });
