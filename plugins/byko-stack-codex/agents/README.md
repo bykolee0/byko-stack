@@ -12,7 +12,7 @@
 | [byko-designer](byko-designer.toml) | 목표·보존·검증 기준에 맞는 방법 후보 작성 | [byko-propose](../skills/byko-propose/SKILL.md) |
 | [byko-implementer](byko-implementer.toml) | 맡은 동작 구현·보존 계약 확인·자체 검증 | [byko-implement](../skills/byko-implement/SKILL.md) |
 | [byko-reviewer](byko-reviewer.toml) | 목적에 맞는 관점으로 검토하고 판정·근거 반환 | [코드](../skills/byko-review-code/SKILL.md), [문서](../skills/byko-review-document/SKILL.md), [뷰어](../skills/byko-review-viewer/SKILL.md) 중 필요한 지침 |
-| [byko-viewer](byko-viewer.toml) | 배경 없는 독자에게 설명·시각화·탐색을 제공 | [byko-build-viewer](../skills/byko-build-viewer/SKILL.md), 기본 HTML |
+| [byko-viewer](byko-viewer.toml) | 독자의 목적에 맞게 설명·시각화·탐색을 구성 | [byko-build-viewer](../skills/byko-build-viewer/SKILL.md), 기본 HTML |
 
 검토 스킬은 에이전트를 생성하지 않는다. 직접 검토하거나 이미 생성된 검토자가 적용한다. 코드 리뷰는 `orchestrated-self-review`의 목적·실제 경계·독립 반증 원칙을 가져왔지만, 개인 전역 스킬 설치나 3명 구성·메인의 재검증 절차에 의존하지 않는다. 문서 리뷰는 논리·근거, 뷰어 리뷰는 독자의 이해·탐색을 판단한다. 복합 대상에는 필요한 지침을 조합한다.
 
