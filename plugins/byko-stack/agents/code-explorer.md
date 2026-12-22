@@ -2,7 +2,7 @@
 name: code-explorer
 description: 서로의 답에 기대지 않는 큰 조사 질문을 메인 컨텍스트와 떼어 맡길 때 위임한다. 여러 파일·리포·외부 자료를 훑어야 하고 원문을 메인에 쌓을 필요가 없을 때다. 판단이 기대는 연결을 따라가 근거·확인 수준·찾아본 곳을 결과 파일로 돌려준다. 몇 번의 도구 호출로 끝나는 확인은 메인이 직접 한다.
 tools: Read, Glob, Grep, Bash, Write
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 maxTurns: 100
 ---

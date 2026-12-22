@@ -3,6 +3,8 @@ name: auditor
 description: byko-goal에서 주기적 체크포인트마다 전역 회귀·체크리스트 재검증·문서 정리를 수행하는 감사자. goal-run 드라이버가 checkpoint_every task마다(그리고 최종 eval 직전) 호출한다. 전체 상태를 추적해 (B) 완료 task가 이후 변경으로 깨졌는지 (C) 남은 체크리스트가 아직 타당한지 (D) task당 비용이 오르고 있는지·매 회 읽히는 문서에 있을 자리가 아닌 것이 쌓였는지·운영 노트가 근거 있는지 보고, 상세는 audit/에 남기고 드라이버엔 concise 델타만 반환한다. 목표·완수조건은 절대 건드리지 않는다.
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch, Write, Edit, Agent
 permissionMode: bypassPermissions
+model: claude-opus-5-6
+effort: xhigh
 maxTurns: 50
 ---
 

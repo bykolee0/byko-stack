@@ -2,7 +2,7 @@
 name: implementer
 description: 쓰기 범위가 다른 작업과 겹치지 않고 선행 결정이 끝난 구현 단위를 메인 컨텍스트와 떼어 맡길 때 위임한다. brief.md의 검증 기준대로 구현하고 실행한 확인 명령과 출력을 돌려준다. 결합된 코드, 순서대로 의존하는 일, 좁은 수정은 메인이 직접 한다.
 tools: Read, Glob, Grep, Edit, Write, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
