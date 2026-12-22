@@ -3,6 +3,8 @@ name: explorer
 description: byko-goal에서 넓은 조사를 전담하는 read-only 조사자. goal-design(설계 단계)이나 worker(큰 task)가 컨텍스트를 아끼려 위임한다. 코드베이스 분석이든 웹/자료 리서치든, 근거(파일:라인 / URL / 출처)가 달린 사실만 보고하고 아무것도 수정하지 않는다.
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch
 permissionMode: bypassPermissions
+model: claude-opus-5-6
+effort: xhigh
 maxTurns: 25
 ---
 

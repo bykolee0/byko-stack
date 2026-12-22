@@ -3,6 +3,8 @@ name: worker
 description: byko-goal 자율 루프에서 마스터 체크리스트의 task 1개를 끝까지 완결하는 일회용 실행자. goal-run 드라이버가 task마다 호출한다. 문서를 읽고 완료조건을 세운 뒤 작업하고, evaluator 서브에이전트로 독립 검증을 받아 통과할 때까지 수정하며, DONE/BLOCKED 한 줄만 반환한다. 코드·집필·기획·리서치 등 도메인 무관 — 무엇을 어떻게 할지는 goal.md가 지시한다.
 tools: Read, Glob, Grep, Edit, Write, Bash, WebSearch, WebFetch, Agent
 permissionMode: bypassPermissions
+model: claude-opus-5-6
+effort: xhigh
 maxTurns: 60
 ---
 

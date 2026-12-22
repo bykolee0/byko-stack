@@ -2,7 +2,7 @@
 name: proposer
 description: 설계에서 실제로 다른 접근이 둘 이상 성립하거나 잘못 고른 비용이 클 때, 방향 하나의 후보를 brief.md 기준으로 쓰게 할 때 위임한다. 후보마다 따로 부른다. 후보를 고르거나 비교하지 않는다. 제약이 방법을 정하면 부르지 않는다.
 tools: Read, Glob, Grep, Bash, Write
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 maxTurns: 100
 ---

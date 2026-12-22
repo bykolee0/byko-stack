@@ -99,7 +99,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack
 
-**0.5.3 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, and resuming such work all enter through the `work` skill, which owns the whole request. Explanation-only questions and general conversation are left alone.
+**0.5.4 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, and resuming such work all enter through the `work` skill, which owns the whole request. Explanation-only questions and general conversation are left alone.
 
 ```
 request ─▶ work ─▶ restore goal → trace links → design + checks → implement → verify → hand off
@@ -133,10 +133,10 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
 
 | Agent | Role | Model · effort |
 | --- | --- | --- |
-| `code-explorer` | Separate research that follows the links a judgment rests on; returns evidence, confidence level, and places searched in a result file. | opus-5-5 · high |
-| `implementer` | Implementation unit with a separate write scope; derives tests from the criteria and reports DONE, BLOCKED, or BOUNCE_BACK. | opus-5-5 · high |
-| `proposer` | Writes one design candidate for one direction; does not read other candidates or judge. | opus-5-5 · high |
-| `reviewer` | Independent review from two stances, criteria check and problem fit; verdict is pass, needs changes, or unverified. | opus-5-5 · high |
+| `code-explorer` | Separate research that follows the links a judgment rests on; returns evidence, confidence level, and places searched in a result file. | opus-5-6 · high |
+| `implementer` | Implementation unit with a separate write scope; derives tests from the criteria and reports DONE, BLOCKED, or BOUNCE_BACK. | opus-5-6 · high |
+| `proposer` | Writes one design candidate for one direction; does not read other candidates or judge. | opus-5-6 · high |
+| `reviewer` | Independent review from two stances, criteria check and problem fit; verdict is pass, needs changes, or unverified. | opus-5-6 · high |
 
 Subagents have no Skill or Agent tool, so they cannot call the orchestration skills back or delegate again.
 
@@ -193,6 +193,8 @@ Since 0.3 the harness also has a **model of cost and time**, derived from measur
 | `evaluator` | Independently verifies a task's completion conditions in an isolated context. Distrusts the caller's claims; judges PASS/FAIL against the on-disk source of truth and direct inspection. Writes the report first (PENDING) and updates it, so an attempt survives even if the agent dies. |
 | `auditor` | Runs global regression, checklist re-validation, and document tidying (cost trend, moving what does not belong in the every-iteration read set, retiring unfounded operating notes) at periodic checkpoints. Writes details to audit/ and returns only a concise delta to the driver. |
 | `explorer` | Read-only investigation (code analysis, web research). Reports only evidence-backed facts. |
+
+All four subagents run on opus-5-6 at xhigh effort.
 
 #### Default workflow
 

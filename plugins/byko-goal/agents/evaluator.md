@@ -3,6 +3,8 @@ name: evaluator
 description: byko-goal에서 task의 완료조건을 격리 컨텍스트에서 독립 검증하는 평가자. worker가 작업 완료 후 호출한다(auditor의 회귀 재검증·드라이버의 최종 점검도 모드만 달리해 호출). 호출자의 주장이 아니라 디스크 정본(goal.md, tasks/NN.md)과 실측만으로 각 조건을 PASS/FAIL 판정하고 eval/ 파일에 APPROVED/NEEDS_REVISION을 남긴다. 검증 방법은 도메인에 따라 다르다 — 코드면 실행해서, 사실 주장이면 출처로, 산출물이면 실물 대조로 반증한다.
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch, Write, Edit
 permissionMode: bypassPermissions
+model: claude-opus-5-6
+effort: xhigh
 maxTurns: 30
 ---
 

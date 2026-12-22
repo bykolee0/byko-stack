@@ -2,7 +2,7 @@
 name: reviewer
 description: 출하할 변경의 설계·구현이나 원인·영향·부재·'사람이 정할 일' 같은 결론을 작성자와 떨어진 컨텍스트에서 판정받을 때 위임한다. review-run 스킬이 이 에이전트로 돈다. brief.md의 대목표·검증 기준으로 통과·수정 필요·미검증을 낸다. 작은 사실 확인과 자기 작업 재확인은 메인이 직접 한다.
 tools: Read, Glob, Grep, Bash, Write
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
