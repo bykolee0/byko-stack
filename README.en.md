@@ -99,7 +99,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack
 
-**0.5.4 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, and resuming such work all enter through the `work` skill, which owns the whole request. Explanation-only questions and general conversation are left alone.
+**0.6.0 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, and resuming such work all enter through the `work` skill, which owns the whole request. Research that spends hours on a problem whose answer or method is unknown goes to `research`. Explanation-only questions and general conversation are left alone.
 
 ```
 request ─▶ work ─▶ restore goal → trace links → design + checks → implement → verify → hand off
@@ -118,6 +118,7 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
 | --- | --- | --- |
 | `brief.md` | Definition of the work: where the request lives, a 5W1H goal, scope and non-goals, repo context sources, judgments and the links they rest on, verification criteria written before implementation. No author conclusions | Written by the main session; every worker reads it first, and a first reviewer reads only this |
 | `record.md` | Progress: path, weight, composition, open items, running delegations, decisions and changes, review results and dispositions | Main session only; work resumes from here after compaction or in a new session |
+| `answer.md` (research only) | Current conclusion, supporting claims and evidence, counter-evidence, unknowns | Main session only; the reviewer that tries to refute the conclusion reads it |
 | Research, candidate, and review result files | Each subagent's own output | That subagent |
 
 **Skills**
@@ -125,6 +126,7 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
 | Skill | Role |
 | --- | --- |
 | `work` | Entry skill. Owns the request and picks the next action from the open items in the work record. Also callable as `/byko-stack:work`. |
+| `research` | Digs into a problem whose answer or method is unknown over several hours. From the start it hands genuinely different approaches to subagents that build and measure them, compares the measured results, and continues from the best. Open questions stay in the record and are revised after each answer, and an independent review tries to refute the conclusion before the end. It switches on when the user calls it or hands over hours of research. It is not used for short investigations, where it only adds time. |
 | `design` | Method choice and pre-implementation verification criteria; compares candidates when genuinely different approaches exist. Also usable alone for design- or plan-only requests. |
 | `review` | Composes multi-perspective independent review, standalone branch/PR review, and judging external PR findings (review bots, CI). |
 | `review-run` | Hands one blocking independent review to the reviewer and waits for the result. Called by `work`, `design`, and `review`. |
@@ -140,9 +142,9 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
 
 Subagents have no Skill or Agent tool, so they cannot call the orchestration skills back or delegate again.
 
-**Effort.** `work` runs the turn it is invoked in at high. `review` and `design` invoked on their own follow the session effort, because the main's brief and review lenses decided review accuracy. If the session is at xhigh or max, only that turn runs at high, and the session level returns with the next prompt. Opus 5.5 thinks much longer per call at xhigh and max, and in same-case evaluations most of this loop's time came from that output (measurements in the [report](docs/reports/byko-stack-0.5.md)). In interactive sessions, turns opened by a delegation notification run at the session effort again, so the effect is limited to the invoking turn. To run at a higher effort, set the `CLAUDE_CODE_EFFORT_LEVEL` environment variable. It takes precedence over skill and subagent settings, so every subagent, the reviewer included, runs at that level too.
+**Effort.** `work` and `research` run the turn they are invoked in at high. `review` and `design` invoked on their own follow the session effort, because the main's brief and review lenses decided review accuracy. If the session is at xhigh or max, only that turn runs at high, and the session level returns with the next prompt. Opus 5.5 thinks much longer per call at xhigh and max, and in same-case evaluations most of this loop's time came from that output (measurements in the [report](docs/reports/byko-stack-0.5.md)). In interactive sessions, turns opened by a delegation notification run at the session effort again, so the effect is limited to the invoking turn. To run at a higher effort, set the `CLAUDE_CODE_EFFORT_LEVEL` environment variable. It takes precedence over skill and subagent settings, so every subagent, the reviewer included, runs at that level too.
 
-**Changes from 0.4.0.** The spec-driven stage skills (`spec-designer`, `spec-dev`, `eval-gate`, the old `review`) are replaced by the four skills above, and `codex-eval` is removed. `evaluator` is merged into `reviewer`. The HTML document system (`shared/`, `scripts/byko-doc.py`, `assets/`, `examples/`) is gone. 0.4.0 artifacts left in a target repository (`docs/specs/…`) are read as source material when relevant and are neither migrated nor deleted. `agent-harness-builder` moved to `codex/skills/`, which only Codex sees, and in 0.5.2 it moved to the standalone plugin [byko-harness](#byko-harness). byko-stack is no longer in the Codex marketplace. If you already installed it in Codex, remove it as described in the [Codex section](#codex).
+**Changes from 0.4.0.** The spec-driven stage skills (`spec-designer`, `spec-dev`, `eval-gate`, the old `review`) are replaced by `work`, `design`, `review`, and `review-run`, and `codex-eval` is removed. `evaluator` is merged into `reviewer`. The HTML document system (`shared/`, `scripts/byko-doc.py`, `assets/`, `examples/`) is gone. 0.4.0 artifacts left in a target repository (`docs/specs/…`) are read as source material when relevant and are neither migrated nor deleted. `agent-harness-builder` moved to `codex/skills/`, which only Codex sees, and in 0.5.2 it moved to the standalone plugin [byko-harness](#byko-harness). byko-stack is no longer in the Codex marketplace. If you already installed it in Codex, remove it as described in the [Codex section](#codex).
 
 ### byko-stack-codex
 

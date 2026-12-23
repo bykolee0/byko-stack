@@ -99,7 +99,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack
 
-**0.5.4 — 요청 하나를 목표부터 검증까지 잇고, 문제가 드러나면 원인 단계로 되돌아가는 Claude Code 작업 루프.** 기능 개발·수정·리팩터·리뷰 지적 반영, 제보·알람의 원인·영향 판단, 그런 작업의 재개가 들어오면 `work` 스킬이 요청 전체를 맡는다. 설명만 원하는 질문과 일반 대화에는 끼어들지 않는다.
+**0.6.0 — 요청 하나를 목표부터 검증까지 잇고, 문제가 드러나면 원인 단계로 되돌아가는 Claude Code 작업 루프.** 기능 개발·수정·리팩터·리뷰 지적 반영, 제보·알람의 원인·영향 판단, 그런 작업의 재개가 들어오면 `work` 스킬이 요청 전체를 맡는다. 답이나 방법을 모르는 채 몇 시간을 들이는 연구는 `research`가 맡는다. 설명만 원하는 질문과 일반 대화에는 끼어들지 않는다.
 
 ```
 요청 ─▶ work ─▶ 목표 복원 → 연결 조사 → 설계·검증 기준 → 구현 → 검증 → 인계·보고
@@ -118,6 +118,7 @@ codex plugin add byko-harness@byko-plugins
 | --- | --- | --- |
 | `brief.md` | 일의 정의: 요청 원문 위치, 육하원칙 대목표, 범위·하지 말 것, 리포 맥락 출처, 판단과 연결, 구현 전 검증 기준. 작성자의 결론은 넣지 않는다 | 메인이 쓴다. 모든 작업자가 먼저 읽고, 첫 검토자는 이것만 읽는다 |
 | `record.md` | 진행: 경로·무게·구성, 열린 항목, 진행 중 위임, 결정과 바뀐 것, 검토 결과와 처분 | 메인만 쓴다. 압축이나 새 세션 뒤 여기서 이어간다 |
+| `answer.md` (연구일 때만) | 지금 결론, 받치는 주장과 근거, 반대 근거, 모르는 것 | 메인만 쓴다. 끝내기 전 결론을 반증하는 검토자가 읽는다 |
 | 조사·후보·검토 결과 파일 | 서브에이전트 각자의 결과 | 그 서브에이전트가 쓴다 |
 
 **스킬**
@@ -125,6 +126,7 @@ codex plugin add byko-harness@byko-plugins
 | 스킬 | 역할 |
 | --- | --- |
 | `work` | 진입 스킬. 요청 전체를 맡고, 작업 기록의 열린 항목으로 다음 행동을 고른다. `/byko-stack:work`로 직접 부를 수도 있다. |
+| `research` | 답이나 방법을 모르는 문제를 몇 시간에 걸쳐 파고든다. 시작할 때부터 서로 다른 접근을 서브에이전트에 갈라 맡겨 직접 만들고 재게 하고, 잰 결과로 견줘 나은 것에서 잇는다. 남은 질문은 기록에 적어 두고 답을 볼 때마다 고치며, 끝내기 전에 독립 검토로 결론을 깨 본다. 사용자가 부르거나 몇 시간짜리 연구를 맡길 때 켜진다. 짧게 끝날 조사에는 시간만 더 들어 쓰지 않는다. |
 | `design` | 방법 선택과 구현 전 검증 기준. 실제로 다른 접근이 둘 이상이면 후보를 비교한다. "설계·계획만" 요청에 단독으로도 쓴다. |
 | `review` | 다관점 독립 검토 구성, 브랜치·PR 단독 리뷰, PR에 달린 외부 지적(리뷰 봇·CI) 판정. |
 | `review-run` | 다음 단계를 막는 독립 검토 하나를 reviewer에게 맡기고 결과를 기다린다. `work`·`design`·`review`가 부른다. |
@@ -140,9 +142,9 @@ codex plugin add byko-harness@byko-plugins
 
 서브에이전트에는 Skill·Agent 도구가 없어 조율 스킬을 되부르거나 다시 위임하지 않는다.
 
-**effort.** `work`는 부른 턴을 high로 돈다. 단독으로 부른 `review`·`design`은 세션 effort를 따른다(브리프와 검토 관점을 쓰는 메인의 판단이 검토 정확도를 좌우했다). 세션이 xhigh·max여도 그 턴만 high이고, 다음 입력부터 세션 값으로 돌아온다. Opus 5.5는 xhigh·max에서 호출마다 훨씬 길게 생각하고, 같은 사례 평가에서 이 루프의 시간 대부분이 그 출력에서 나왔다(측정은 [보고서](docs/reports/byko-stack-0.5.md)). 대화형 세션에서는 위임 완료 알림으로 열린 다음 턴부터 세션 effort로 돌아가므로 효과는 부르는 턴에 한정된다. 더 높은 effort로 돌리려면 `CLAUDE_CODE_EFFORT_LEVEL` 환경변수를 쓴다. 스킬과 서브에이전트 설정보다 앞서므로 검토자를 포함한 모든 서브에이전트도 그 값으로 돈다.
+**effort.** `work`와 `research`는 부른 턴을 high로 돈다. 단독으로 부른 `review`·`design`은 세션 effort를 따른다(브리프와 검토 관점을 쓰는 메인의 판단이 검토 정확도를 좌우했다). 세션이 xhigh·max여도 그 턴만 high이고, 다음 입력부터 세션 값으로 돌아온다. Opus 5.5는 xhigh·max에서 호출마다 훨씬 길게 생각하고, 같은 사례 평가에서 이 루프의 시간 대부분이 그 출력에서 나왔다(측정은 [보고서](docs/reports/byko-stack-0.5.md)). 대화형 세션에서는 위임 완료 알림으로 열린 다음 턴부터 세션 effort로 돌아가므로 효과는 부르는 턴에 한정된다. 더 높은 effort로 돌리려면 `CLAUDE_CODE_EFFORT_LEVEL` 환경변수를 쓴다. 스킬과 서브에이전트 설정보다 앞서므로 검토자를 포함한 모든 서브에이전트도 그 값으로 돈다.
 
-**0.4.0에서 바뀐 것.** spec 주도 단계 스킬(`spec-designer`·`spec-dev`·`eval-gate`·옛 `review`)은 위 네 스킬로 바꿨고 `codex-eval`은 뺐다. `evaluator`는 `reviewer`로 합쳤다. HTML 문서 체계(`shared/`, `scripts/byko-doc.py`, `assets/`, `examples/`)는 없앴다. 대상 리포에 남은 0.4.0 산출물(`docs/specs/…`)은 관련될 때 원자료로 읽고, 옮기거나 지우지 않는다. `agent-harness-builder`는 Codex에만 노출하는 `codex/skills/`로 옮겼다가, 0.5.2에서 독립 플러그인 [byko-harness](#byko-harness)로 옮겼다. byko-stack은 이제 Codex 마켓플레이스에 없다. Codex에 이미 설치했다면 [Codex 절](#codex)의 안내대로 지운다.
+**0.4.0에서 바뀐 것.** spec 주도 단계 스킬(`spec-designer`·`spec-dev`·`eval-gate`·옛 `review`)은 `work`·`design`·`review`·`review-run`으로 바꿨고 `codex-eval`은 뺐다. `evaluator`는 `reviewer`로 합쳤다. HTML 문서 체계(`shared/`, `scripts/byko-doc.py`, `assets/`, `examples/`)는 없앴다. 대상 리포에 남은 0.4.0 산출물(`docs/specs/…`)은 관련될 때 원자료로 읽고, 옮기거나 지우지 않는다. `agent-harness-builder`는 Codex에만 노출하는 `codex/skills/`로 옮겼다가, 0.5.2에서 독립 플러그인 [byko-harness](#byko-harness)로 옮겼다. byko-stack은 이제 Codex 마켓플레이스에 없다. Codex에 이미 설치했다면 [Codex 절](#codex)의 안내대로 지운다.
 
 ### byko-stack-codex
 
