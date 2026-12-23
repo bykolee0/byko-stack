@@ -99,7 +99,7 @@ codex plugin add byko-harness@byko-plugins
 
 ### byko-stack
 
-**0.6.0 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, research on a big question whose answer or method is unknown, and resuming such work all enter through the `work` skill, which owns the whole request. Explanation-only questions and general conversation are left alone.
+**0.6.0 — a Claude Code work loop that carries one request from goal to verification and returns to the stage that caused a problem.** Feature work, fixes, refactors, review follow-ups, cause/impact questions about a report or alert, and resuming such work all enter through the `work` skill, which owns the whole request. Research that spends hours on a problem whose answer or method is unknown goes to `research`. Explanation-only questions and general conversation are left alone.
 
 ```
 request ─▶ work ─▶ restore goal → trace links → design + checks → implement → verify → hand off
@@ -107,7 +107,7 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
                        └───────────── reopen the items of the stage that caused it ────────┘
 ```
 
-- **Paths.** The result the request wants picks one path: diagnosis (event, cause, impact), change (feature, fix), composed (comparisons, plan-only, other work), or research (a big question where each finding changes the next question). The path's items are copied into the work record; a skipped item stays with its reason.
+- **Paths.** The result the request wants picks one path: diagnosis (event, cause, impact), change (feature, fix), or composed (comparisons, plan-only, other work). The path's items are copied into the work record; a skipped item stays with its reason.
 - **Three ordering gates.** No method before the current state (as-is) is seen. Verification criteria are written before implementation. Nothing is done until the final target commit has an independent verdict.
 - **Weight comes from research.** The default is "normal"; "light" needs evidence from research. Sensitive axes (money, permissions, data, policy) add the matching review perspectives and preservation checks instead of being handed to a person.
 - **What goes to a person.** Two kinds, in a form that can be decided. First, choices that the evidence (the request and agreements, policy and contracts, existing implementations) cannot settle even after research and whose outcome differs widely by option: conflicts or gaps in policy or intent, major design decisions, and trade-offs with no clear winner. Second, changes the request did not ask for to an existing public contract, stored data, or externally visible behavior, large structural changes, and irreversible, shared-environment, or production actions that were not allowed. Every other design choice is decided from the evidence; those that affect users or differ from the request are reported with their reason under "decided". There are no per-stage approval waits.
@@ -126,7 +126,7 @@ request ─▶ work ─▶ restore goal → trace links → design + checks → 
 | Skill | Role |
 | --- | --- |
 | `work` | Entry skill. Owns the request and picks the next action from the open items in the work record. Also callable as `/byko-stack:work`. |
-| `research` | The research path of `work`. Keeps the open questions in the record, revises them after each answer, and picks the next question and the shape of the round. When stuck it branches into different approaches before stopping, and an independent review tries to refute the conclusion before the end. Called by `work`. |
+| `research` | Digs into a problem whose answer or method is unknown over several hours. From the start it hands genuinely different approaches to subagents that build and measure them, compares the measured results, and continues from the best. Open questions stay in the record and are revised after each answer, and an independent review tries to refute the conclusion before the end. It switches on when the user calls it or hands over hours of research. It is not used for short investigations, where it only adds time. |
 | `design` | Method choice and pre-implementation verification criteria; compares candidates when genuinely different approaches exist. Also usable alone for design- or plan-only requests. |
 | `review` | Composes multi-perspective independent review, standalone branch/PR review, and judging external PR findings (review bots, CI). |
 | `review-run` | Hands one blocking independent review to the reviewer and waits for the result. Called by `work`, `design`, and `review`. |
