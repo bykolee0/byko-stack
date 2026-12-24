@@ -13,6 +13,7 @@
 | 근거 조사 | [byko-analyst](../agents/byko-analyst.toml) | [분석](../skills/byko-analyze/SKILL.md) |
 | 목표·보존 기준에 맞는 방법 후보 작성 | [byko-designer](../agents/byko-designer.toml) | [제안](../skills/byko-propose/SKILL.md). 전체 설계·검토 조율을 다시 호출하지 않음 |
 | 범위가 정해진 구현 | [byko-implementer](../agents/byko-implementer.toml) | [구현](../skills/byko-implement/SKILL.md) |
+| 해법을 새로 찾아 실험하는 독립 연구 | [byko-researcher](../agents/byko-researcher.toml) | [분석](../skills/byko-analyze/SKILL.md)·[구현](../skills/byko-implement/SKILL.md) 중 필요한 부분 |
 | 독립 검토 | [byko-reviewer](../agents/byko-reviewer.toml) | [코드](../skills/byko-review-code/SKILL.md)·[문서](../skills/byko-review-document/SKILL.md)·[뷰어](../skills/byko-review-viewer/SKILL.md) 중 필요한 것 |
 | 사람용 자료 제작 | [byko-viewer](../agents/byko-viewer.toml) | [뷰어 제작](../skills/byko-build-viewer/SKILL.md) |
 

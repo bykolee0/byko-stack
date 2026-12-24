@@ -12,6 +12,7 @@ ROLE_SKILLS = {
     "byko-analyst": ("byko-analyze",),
     "byko-designer": ("byko-propose",),
     "byko-implementer": ("byko-implement",),
+    "byko-researcher": ("byko-analyze", "byko-implement"),
     "byko-reviewer": (
         "byko-review-code", "byko-review-document", "byko-review-viewer",
     ),

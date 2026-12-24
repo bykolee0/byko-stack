@@ -1,7 +1,7 @@
 {
   "name": "byko-stack-codex",
-  "version": "0.6.3",
-  "description": "이슈·기능·알람 요청을 목표 중심의 조사·설계·구현·독립 검증으로 연결하는 Codex 플레이북과 재사용 스킬.",
+  "version": "0.7.0",
+  "description": "이슈·기능·알람과 연구 요청을 조사·실험·설계·구현·독립 검증으로 연결하는 Codex 플레이북과 재사용 스킬.",
   "author": {
     "name": "bykolee",
     "url": "https://github.com/bykolee0"
@@ -13,14 +13,15 @@
     "playbooks",
     "orchestration",
     "investigation",
+    "research",
     "implementation",
     "verification"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Byko Stack Codex",
-    "shortDescription": "목표를 유지하는 조사·개발·검증 플레이북",
-    "longDescription": "일반 요청을 byko-work로 받아 진단·변경·미정형 작업의 기본 경로를 실행합니다. 육하원칙 목표와 유효한 합의를 계속 대조하고, 근거에 따라 조사·위임 범위를 조정하며 공유 산출물을 갱신합니다. 후보 작성과 독립 검토를 분리하고 실제 결과로 완료를 판단합니다. 전문 스킬은 단독으로 사용할 수 있습니다.",
+    "shortDescription": "진단·연구·개발·검증을 연결하는 플레이북",
+    "longDescription": "byko-work가 진단·연구·변경·그 밖의 작업을 조율합니다. 연구에서는 원자료와 반례를 추적하고 서로 다른 해법을 실험해 다음 질문을 고릅니다. 적용까지 맡기면 선택한 방법을 구현하고 실제 결과를 독립 검토합니다. 전문 스킬은 단독으로 사용할 수 있습니다.",
     "developerName": "bykolee",
     "category": "Productivity",
     "capabilities": [

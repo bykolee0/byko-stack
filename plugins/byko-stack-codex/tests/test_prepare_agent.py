@@ -29,6 +29,7 @@ class PrepareAgentTest(unittest.TestCase):
             "byko-analyst": ["byko-analyze"],
             "byko-designer": ["byko-propose"],
             "byko-implementer": ["byko-implement"],
+            "byko-researcher": ["byko-analyze", "byko-implement"],
             "byko-reviewer": ["byko-review-code", "byko-review-document", "byko-review-viewer"],
             "byko-viewer": ["byko-build-viewer"],
         }
@@ -37,7 +38,8 @@ class PrepareAgentTest(unittest.TestCase):
                 result = self.run_role(role)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 output = json.loads(result.stdout)
-                self.assertEqual(output["model"], "gpt-6.2-sol")
+                expected_model = "gpt-6.3-astra" if role == "byko-researcher" else "gpt-6.2-sol"
+                self.assertEqual(output["model"], expected_model)
                 self.assertEqual(output["reasoning_effort"], "high")
                 self.assertNotIn(str(PLUGIN), output["message"])
                 for skill in skills:

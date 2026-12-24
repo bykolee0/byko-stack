@@ -44,6 +44,15 @@ class PackageTest(unittest.TestCase):
                     self.assertTrue(resolved.is_relative_to(PLUGIN), 'Outside package')
                     self.assertTrue(resolved.exists(), 'Missing target')
 
+    def test_both_research_entrypoints_link_to_the_same_playbook(self):
+        research = PLUGIN / 'playbooks/research.md'
+        self.assertTrue(research.is_file())
+        for name in ('byko-work', 'byko-research'):
+            with self.subTest(skill=name):
+                entry = PLUGIN / 'skills' / name / 'SKILL.md'
+                links = re.findall(r'\]\(([^)#]+)', entry.read_text())
+                self.assertIn(research, [(entry.parent / link).resolve() for link in links])
+
     def test_retired_entrypoints_are_not_discovery_duplicates(self):
         for name in ('codex-spec-dev', 'codex-spec-designer', 'codex-review'):
             self.assertFalse((PLUGIN / 'skills' / name).exists())
