@@ -4,13 +4,14 @@
 
 ## 구성
 
-모든 역할의 기본 설정은 `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"`다. 기본 내장 역할을 덮어쓰지 않도록 `byko-` 이름을 사용한다.
+독립적으로 해법을 찾고 실험할 `byko-researcher`는 `gpt-6.3-astra`를 쓴다. 나머지 역할은 `gpt-6.2-sol`을 쓰며 모두 `model_reasoning_effort = "high"`다. 기본 내장 역할을 덮어쓰지 않도록 `byko-` 이름을 사용한다.
 
 | 역할 | 맡기는 일 | 참고하는 스킬 |
 |---|---|---|
 | [byko-analyst](byko-analyst.toml) | 필요한 근거를 조사하고 공유 가능한 분석으로 전달 | [byko-analyze](../skills/byko-analyze/SKILL.md) |
 | [byko-designer](byko-designer.toml) | 목표·보존·검증 기준에 맞는 방법 후보 작성 | [byko-propose](../skills/byko-propose/SKILL.md) |
 | [byko-implementer](byko-implementer.toml) | 맡은 동작 구현·보존 계약 확인·자체 검증 | [byko-implement](../skills/byko-implement/SKILL.md) |
+| [byko-researcher](byko-researcher.toml) | 해법이 열린 문제에서 가설을 세우고 독립 실험으로 검증 | [분석](../skills/byko-analyze/SKILL.md)·[구현](../skills/byko-implement/SKILL.md) 중 필요한 부분 |
 | [byko-reviewer](byko-reviewer.toml) | 목적에 맞는 관점으로 검토하고 판정·근거 반환 | [코드](../skills/byko-review-code/SKILL.md), [문서](../skills/byko-review-document/SKILL.md), [뷰어](../skills/byko-review-viewer/SKILL.md) 중 필요한 지침 |
 | [byko-viewer](byko-viewer.toml) | 독자의 목적에 맞게 설명·시각화·탐색을 구성 | [byko-build-viewer](../skills/byko-build-viewer/SKILL.md), 기본 HTML |
 

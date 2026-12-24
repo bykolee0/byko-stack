@@ -1,0 +1,4 @@
+interface:
+  display_name: "byko-research"
+  short_description: "원자료와 반례를 추적하거나 여러 해법을 실험해 적용 조건을 확인합니다."
+  default_prompt: "$byko-research로 이 문제를 조사해줘. 첫 발견에서 다음 질문을 정하고, 결론을 뒷받침하는 근거와 남은 한계를 알려줘."

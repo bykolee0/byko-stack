@@ -148,11 +148,12 @@ Subagents have no Skill or Agent tool, so they cannot call the orchestration ski
 
 ### byko-stack-codex
 
-**0.6.3 — goal-driven playbooks for Codex.** `byko-work` handles issue, feature, incident, change, and resume requests through explicit diagnosis, change, or composed paths. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
+**0.7.0 — goal-driven playbooks for Codex.** `byko-work` coordinates diagnosis, research, changes, and other work. Diagnosis-only requests stop at an evidence-backed explanation. Specialists remain independently usable.
 
 | Skill | Responsibility |
 | --- | --- |
 | `byko-work` | Own the request, goal, agreements, execution path, and outcome. |
+| `byko-research` | Trace conflicting evidence or test alternative solutions. This opens the same [research playbook](plugins/byko-stack-codex/playbooks/research.md) as `byko-work`. |
 | `byko-design` | Establish the goal, preservation and verification criteria, then orchestrate proposals and independent review. |
 | `byko-review` | Coordinate independent document, code, and viewer reviews and validate findings. |
 | `byko-propose` | Produce a bounded design proposal without recursive orchestration. |
@@ -160,11 +161,24 @@ Subagents have no Skill or Agent tool, so they cannot call the orchestration ski
 | `byko-review-document`, `byko-review-code`, `byko-review-viewer` | Perform the assigned review. |
 | `byko-build-viewer` | Show how paths branch, outcomes change, and quantities compare. HTML is the default. Preserve exact fields and examples for lookup. |
 
-Start explicitly with `$byko-work` when reliable selection matters. Natural-language discovery depends on the host and model; the plugin is not an interception hook. Follow the default path, then reduce work only when observed evidence supports doing so. Recheck the goal and valid agreements when accepting results, changing direction, and finishing. Investigation follows relevant dependencies beyond example lists or repository boundaries within the authorized scope.
+Start explicitly with `$byko-work` when reliable selection matters. Natural-language discovery depends on the host and model. [Codex CLI 0.176.0 and later](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli) list only skill names and locations by default. Recheck the goal and valid agreements when accepting results, changing direction, and finishing.
+
+**Research examples**
+
+- `$byko-work Trace why these two benchmarks disagree and recommend an option for our workload. Leave the product unchanged.`
+- `$byko-research Find ways to reduce search latency while preserving accuracy. Apply and verify a solution only if it is at least 20% faster on the same inputs.`
+
+Use research when early findings determine what to investigate or test next. The lead checks source claims and conditions, tries competing approaches in separate copies, and remeasures promising results. When delegation is unavailable, it continues directly and discloses the missing independent review. Only requested changes that meet the constraints move into the change workflow.
+
+Ordinary development and performance improvements start in the change workflow even when the user leaves the implementation open. Research applies when the request calls for tracing evidence or testing alternatives, or when a specific question needs further investigation. Incident diagnosis and routine comparisons keep their existing paths.
 
 Reuse and update existing shared work artifacts. New persistent work starts at `docs/work/<task>/index.md`; split analysis, design, and verification only when independently reading or updating them is useful. No mandatory per-stage or per-agent document set. Handoffs connect goals and primary evidence to the actual target; a summary is not proof of complete context.
 
-Five bounded roles cover analysis, proposals, implementation, review, and viewer production. The [role guide](plugins/byko-stack-codex/agents/README.md) explains configuration and host limitations. The helper prepares spawn arguments; it does not register or execute agents or enforce permissions.
+When the solution is open and the budget allows parallel work, the lead and an independent researcher run separate experiments. The lead compares eligible candidates on common inputs and keeps the strongest result while testing the next hypothesis. When results vary across attempts, the lead includes earlier solutions in the comparison and verifies the selection on separate inputs. Parallel work can increase model usage.
+
+For a long study with a time limit, the default is to compare results at one third, test a different assumption and compare again at two thirds, then reserve the last sixth for verification and reporting. User deadlines and the time required to verify results take priority. The [time calculator](plugins/byko-stack-codex/scripts/research_clock.py) reports the current phase and remaining time when invoked. It does not run work while the session is closed.
+
+Six roles cover analysis, proposals, implementation, independent research, review, and viewer production. The [role guide](plugins/byko-stack-codex/agents/README.md) explains configuration and host limitations. The helper prepares spawn arguments. It does not register or execute agents or enforce permissions.
 
 **Migration from 0.5:** `codex-spec-dev` → `byko-work`, `codex-spec-designer` → `byko-design`, `codex-review` → `byko-review`. The plugin identity stays unchanged. Old-name wrappers are not retained. Existing task documents are reused, and historical reports keep their original names.
 
